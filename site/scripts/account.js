@@ -24,6 +24,8 @@
       document.querySelector('[data-account-email]').textContent = user.email;
       document.querySelector('[data-account-points]').textContent = user.points;
       document.querySelector('[data-account-created]').textContent = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(user.createdAt));
+      const adminLink = document.querySelector('[data-admin-link]');
+      if (adminLink) adminLink.hidden = user.role !== 'admin';
       wrapper.hidden = false;
     } catch (error) {
       if (error.status === 401) window.location.replace('./connexion.html');

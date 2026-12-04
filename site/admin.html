@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration des comptes — Musée</title>
+  <link rel="stylesheet" href="./styles/inscription.css">
+  <link rel="stylesheet" href="./styles/topbar.css">
+  <script src="./scripts/admin.js" defer></script>
+  <script src="./scripts/nav-auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-topbar" aria-label="Navigation principale"><a class="topbar-brand" href="./index.html">Musée du futur</a><div class="topbar-links"><a href="./index.html">Accueil</a><a href="../LG/v1/index.html">La carte</a><a href="./compte.html" data-auth-link>Mon compte</a></div></nav>
+  <main class="auth-wrapper account-wrapper">
+    <section class="auth-card">
+      <div class="auth-statusline"><span>MUSÉE // ADMINISTRATION</span><span>ACCÈS CONTRÔLÉ</span></div>
+      <header class="auth-header"><a class="back-link" href="./compte.html">← Mon compte</a><p class="auth-kicker">Validation obligatoire</p><h1>Comptes visiteurs</h1><p>Validez ou refusez les nouvelles demandes avant leur première connexion.</p></header>
+      <p class="form-message" id="admin-message" role="status" aria-live="polite"></p>
+      <div class="admin-list" id="admin-users" aria-live="polite"><p>Chargement des demandes…</p></div>
+    </section>
+  </main>
+</body>
+</html>

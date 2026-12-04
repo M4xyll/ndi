@@ -11,7 +11,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const SITE_ROOT = path.resolve(__dirname, '..', 'site');
 const CASINO_V2_FILE = path.resolve(__dirname, '..', 'LG', 'Casino', 'v2', 'casino2.html');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 const QUESTIONNAIRE_ANSWERS = [2, 2, 0, 1, 0, 2, 1, 0, 1];
@@ -38,7 +38,9 @@ function publicUser(user) {
     username: user.username,
     email: user.email,
     points: Number(user.points) || 0,
-    createdAt: user.createdAt
+    createdAt: user.createdAt,
+    role: user.role === 'admin' ? 'admin' : 'user',
+    status: user.status || 'approved'
   };
 }
 
@@ -237,6 +239,13 @@ async function requireUser(req, res) {
   return { user, session };
 }
 
+async function requireAdmin(req, res) {
+  const auth = await requireUser(req, res);
+  if (!auth) return null;
+  if (auth.user.role !== 'admin') { sendJson(res, 403, { error: 'Accès réservé aux administrateurs.' }); return null; }
+  return auth;
+}
+
 async function handleApi(req, res, pathname) {
   if (req.method !== 'GET' && !checkOrigin(req)) return sendJson(res, 403, { error: 'Origine de la requête refusée.' });
 
@@ -255,14 +264,13 @@ async function handleApi(req, res, pathname) {
         if (users.some(item => normalize(item.email) === email)) throw Object.assign(new Error('Cette adresse e-mail est déjà utilisée.'), { status: 409 });
         const created = {
           id: crypto.randomUUID(), username, email, passwordHash,
-          points: 0,
+          points: 0, role: 'user', status: 'pending',
           gameProgress: { questionnaire: { solved: [], attempts: {} } },
           createdAt: new Date().toISOString()
         };
         users.push(created); return created;
       });
-      createSession(res, user.id);
-      return sendJson(res, 201, { message: 'Compte créé.', user: publicUser(user) });
+      return sendJson(res, 202, { message: 'Compte créé. Un administrateur doit maintenant le valider avant votre première connexion.', pending: true, user: publicUser(user) });
     } catch (error) {
       if (error.status) return sendJson(res, error.status, { error: error.message });
       throw error;
@@ -275,6 +283,8 @@ async function handleApi(req, res, pathname) {
     const identifier = normalize(body.identifier);
     const user = (await readUsers()).find(item => normalize(item.username) === identifier || normalize(item.email) === identifier);
     if (!user || !(await verifyPassword(body.password, user.passwordHash))) return sendJson(res, 401, { error: 'Identifiants incorrects.' });
+    if ((user.status || 'approved') === 'pending') return sendJson(res, 403, { error: 'Votre compte attend encore la validation d’un administrateur.' });
+    if (user.status === 'rejected') return sendJson(res, 403, { error: 'Votre demande de compte a été refusée.' });
     createSession(res, user.id);
     return sendJson(res, 200, { message: 'Connexion réussie.', user: publicUser(user) });
   }
@@ -290,6 +300,34 @@ async function handleApi(req, res, pathname) {
     const auth = await requireUser(req, res);
     if (auth) return sendJson(res, 200, { user: publicUser(auth.user) });
     return;
+  }
+
+  if (pathname === '/api/admin/users' && req.method === 'GET') {
+    const auth = await requireAdmin(req, res); if (!auth) return;
+    const users = (await readUsers()).map(publicUser).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return sendJson(res, 200, { users });
+  }
+
+  const adminStatusMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/status$/);
+  if (adminStatusMatch && req.method === 'PUT') {
+    const auth = await requireAdmin(req, res); if (!auth) return;
+    const body = await readBody(req);
+    if (!['approved', 'rejected'].includes(body.status)) return sendJson(res, 400, { error: 'Statut invalide.' });
+    try {
+      const user = await updateUsers(users => {
+        const found = users.find(item => item.id === decodeURIComponent(adminStatusMatch[1]));
+        if (!found) throw Object.assign(new Error('Compte introuvable.'), { status: 404 });
+        if (found.role === 'admin') throw Object.assign(new Error('Le statut d’un administrateur ne peut pas être modifié ici.'), { status: 400 });
+        found.status = body.status;
+        found.reviewedAt = new Date().toISOString();
+        found.reviewedBy = auth.user.id;
+        return found;
+      });
+      return sendJson(res, 200, { message: body.status === 'approved' ? 'Compte validé.' : 'Compte refusé.', user: publicUser(user) });
+    } catch (error) {
+      if (error.status) return sendJson(res, error.status, { error: error.message });
+      throw error;
+    }
   }
 
   if (pathname === '/api/games/questionnaire' && req.method === 'GET') {
@@ -539,6 +577,7 @@ async function handleApi(req, res, pathname) {
     const auth = await requireUser(req, res); if (!auth) return;
     const body = await readBody(req);
     if (!(await verifyPassword(body.password, auth.user.passwordHash))) return sendJson(res, 401, { error: 'Mot de passe incorrect.' });
+    if (auth.user.role === 'admin') return sendJson(res, 400, { error: 'Un compte administrateur ne peut pas être supprimé depuis cette page.' });
     await updateUsers(users => { const index = users.findIndex(item => item.id === auth.user.id); if (index >= 0) users.splice(index, 1); });
     for (const [token, session] of sessions) if (session.userId === auth.user.id) sessions.delete(token);
     clearSessionCookie(res);

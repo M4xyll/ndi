@@ -71,6 +71,19 @@ Un compte est obligatoire pour les jeux qui attribuent ou utilisent des points. 
 - modifier son mot de passe ;
 - supprimer définitivement son compte.
 
+Toute nouvelle inscription doit être validée par un administrateur avant la première connexion. L’administrateur dispose d’une page dédiée pour consulter les demandes, les approuver ou les refuser. Cette décision est contrôlée par le backend lors de chaque tentative de connexion.
+
+### Comptes de démonstration
+
+| Profil | Identifiant | Mot de passe |
+| --- | --- | --- |
+| Utilisateur validé | `visiteur_demo` | `Visiteur-NDI-2026!` |
+| Administrateur | `admin_demo` | `Admin-NDI-2026!` |
+
+Application : <https://ndi.atacq.fr> — Administration : <https://ndi.atacq.fr/admin.html>
+
+Nous avons retenu une validation humaine obligatoire pour donner un rôle concret à l’administration et protéger l’accès aux jeux qui manipulent les points. Le contrôle est effectué côté serveur : masquer un bouton dans le navigateur ne permet pas de contourner un statut en attente ou refusé. Les anciens comptes restent approuvés afin que la migration ne coupe pas leur accès.
+
 Les mots de passe ne sont jamais enregistrés en clair. Ils sont salés puis hachés avec `scrypt`. La session utilise un cookie `HttpOnly`, `SameSite=Strict` et `Secure` en production.
 
 ---

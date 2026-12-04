@@ -46,6 +46,10 @@
       if (!response.ok) throw new Error(result.error || 'Une erreur est survenue.');
       message.classList.add('success');
       message.textContent = result.message;
+      if (mode === 'signup' && result.pending) {
+        form.reset();
+        return;
+      }
       const requestedPage = new URLSearchParams(window.location.search).get('next');
       const destination = requestedPage && /^[a-z0-9_-]+\.html$/i.test(requestedPage)
         ? `./${requestedPage}`

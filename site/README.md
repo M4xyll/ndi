@@ -6,6 +6,22 @@
 - **Code source du projet :** <https://github.com/M4xyll/ndi>
 - **Code source du shop :** <https://github.com/M4xyll/ndi/tree/main/site>
 
+## Application et comptes de test
+
+- **Application :** <https://ndi.atacq.fr>
+- **Administration :** <https://ndi.atacq.fr/admin.html>
+
+| Profil | Identifiant | Mot de passe |
+| --- | --- | --- |
+| Utilisateur validé | `visiteur_demo` | `Visiteur-NDI-2026!` |
+| Administrateur | `admin_demo` | `Admin-NDI-2026!` |
+
+Les nouvelles inscriptions ne donnent pas immédiatement accès à l’application : elles apparaissent avec le statut **en attente** dans l’interface d’administration. Un administrateur doit les valider avant leur première connexion.
+
+### Justification du choix
+
+Nous avons choisi une validation humaine obligatoire afin de donner un rôle concret à l’administration et de maîtriser l’accès aux jeux qui modifient un solde de points partagé. Le statut est vérifié côté serveur, et non uniquement masqué dans l’interface : un compte en attente ou refusé ne peut obtenir aucune session. Les comptes existants ont été conservés comme validés pour assurer une migration sans perte d’accès.
+
 ## Présentation
 
 Cette boutique fictive a été réalisée dans le cadre de la Nuit de l’Info 2026. Elle présente quatre produits conservés depuis la première version du projet :
