@@ -17,7 +17,6 @@ const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 const QUESTIONNAIRE_ANSWERS = [2, 2, 0, 1, 0, 2, 1, 0, 1];
 const BUTTON_GAME_COUNT = 180;
 const sessions = new Map();
-const attempts = new Map();
 let writeQueue = Promise.resolve();
 
 const mimeTypes = {
@@ -223,14 +222,6 @@ function checkOrigin(req) {
   catch { return false; }
 }
 
-function allowAttempt(req, key) {
-  const id = `${req.socket.remoteAddress}:${key}`;
-  const now = Date.now();
-  const recent = (attempts.get(id) || []).filter(time => now - time < 15 * 60 * 1000);
-  if (recent.length >= 10) return false;
-  recent.push(now); attempts.set(id, recent); return true;
-}
-
 async function requireUser(req, res) {
   const session = getSession(req);
   if (!session) { sendJson(res, 401, { error: 'Vous devez être connecté.' }); return null; }
@@ -250,7 +241,6 @@ async function handleApi(req, res, pathname) {
   if (req.method !== 'GET' && !checkOrigin(req)) return sendJson(res, 403, { error: 'Origine de la requête refusée.' });
 
   if (pathname === '/api/auth/signup' && req.method === 'POST') {
-    if (!allowAttempt(req, 'signup')) return sendJson(res, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
     const body = await readBody(req);
     const username = String(body.username || '').trim().normalize('NFKC');
     const email = normalize(body.email);
@@ -278,7 +268,6 @@ async function handleApi(req, res, pathname) {
   }
 
   if (pathname === '/api/auth/login' && req.method === 'POST') {
-    if (!allowAttempt(req, 'login')) return sendJson(res, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
     const body = await readBody(req);
     const identifier = normalize(body.identifier);
     const user = (await readUsers()).find(item => normalize(item.username) === identifier || normalize(item.email) === identifier);
