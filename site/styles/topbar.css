@@ -1,0 +1,85 @@
+@import url("fonts.css");
+
+.site-topbar {
+  position: sticky;
+  inset: 0 0 auto;
+  z-index: 5000;
+  display: flex;
+  width: 100%;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px clamp(16px, 4vw, 56px);
+  color: #e8faff;
+  background: rgba(5, 20, 34, .96);
+  border-bottom: 1px solid rgba(102, 228, 255, .48);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, .3);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.site-topbar .topbar-brand {
+  flex: none;
+  color: #b8f4ff;
+  font: 700 1rem/1 textFont, Arial, sans-serif;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-topbar .topbar-links {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.site-topbar .topbar-links a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  color: #a9cbd5;
+  font: 700 .72rem/1.2 textFont, Arial, sans-serif;
+  letter-spacing: .05em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.site-topbar .topbar-links a:hover,
+.site-topbar .topbar-links a:focus-visible,
+.site-topbar .topbar-links a[aria-current="page"] {
+  color: #fff;
+  background: rgba(102, 228, 255, .1);
+  border-color: rgba(102, 228, 255, .48);
+  outline: 0;
+}
+
+.site-topbar .topbar-links [data-auth-link] {
+  color: #071624;
+  background: #66e4ff;
+  border-color: #66e4ff;
+}
+
+.site-topbar .topbar-links [data-auth-link]:hover,
+.site-topbar .topbar-links [data-auth-link]:focus-visible,
+.site-topbar .topbar-links [data-auth-link][aria-current="page"] {
+  color: #071624;
+  background: #b8f4ff;
+}
+
+@media (max-width: 850px) {
+  .site-topbar { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .site-topbar .topbar-links {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    scrollbar-width: thin;
+  }
+  .site-topbar .topbar-links a { flex: none; }
+}

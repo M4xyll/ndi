@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#151a16" />
+    <meta name="description" content="Vingt livres pour les années 2027 à 2046, chacun à parcourir de janvier à décembre. Un bureau en 3D et 240 cartes mensuelles de futurs possibles." />
+    <title>Musée des Futurs Proches · 2027 — 2046</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2303050a'/%3E%3Cpath d='M7 23V9l9 8 9-8v14' fill='none' stroke='%233fe6ff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <body data-view="loading">
+    <div id="stage" aria-hidden="true"></div>
+
+    <a id="map-return" href="/LG/v1/index.html" aria-label="Retourner à la carte du musée">← Retour à la carte</a>
+
+    <!-- Les feuilles posées sur le bureau -->
+    <main id="sheets" aria-label="Bureau"></main>
+    <div id="packets" aria-label="Feuilles pliées"></div>
+
+    <!-- Repères -->
+    <nav id="hud" aria-label="Navigation">
+      <button type="button" id="hud-up" class="hud-chip" data-go="shelf"><span class="chev">▲</span> Les vingt années <kbd>A</kbd></button>
+      <button type="button" id="hud-back" class="hud-chip" data-go="desk"><span class="chev">▼</span> Retour au bureau <kbd>Échap</kbd></button>
+      <div id="hud-side">
+        <button type="button" class="hud-dot" data-go="console" title="Pupitre (C)" aria-label="Pupitre">◐</button>
+        <button type="button" class="hud-dot" data-go="post" title="Boîte aux lettres (N)" aria-label="Boîte aux lettres">✉<span id="hud-unread" hidden>0</span></button>
+        <button type="button" class="hud-dot" data-go="drawer" title="Tiroir (D)" aria-label="Tiroir">▭</button>
+      </div>
+    </nav>
+
+    <!-- Le tiroir : le dock -->
+    <section id="drawer" aria-label="Tiroir" aria-hidden="true">
+      <div class="drawer-box">
+        <div class="drawer-felt">
+          <button type="button" class="tool" data-tool="frise"><span class="tool-ico ico-frise"></span><span>Frise</span></button>
+          <button type="button" class="tool" data-tool="plan"><span class="tool-ico ico-plan"></span><span>Plan</span></button>
+          <button type="button" class="tool" data-tool="carnet"><span class="tool-ico ico-carnet"></span><span>Carnet</span></button>
+          <button type="button" class="tool" data-tool="guide"><span class="tool-ico ico-guide"></span><span>Guide</span></button>
+          <button type="button" class="tool" data-tool="reglages"><span class="tool-ico ico-reglages"></span><span>Réglages</span></button>
+          <button type="button" class="tool" data-tool="sortie"><span class="tool-ico ico-sortie"></span><span>Sortie</span></button>
+        </div>
+      </div>
+      <button type="button" class="drawer-front" aria-label="Fermer le tiroir"><span class="drawer-handle"></span></button>
+    </section>
+
+    <!-- Le pupitre -->
+    <section id="console-panel" class="overlay" aria-label="Pupitre" aria-hidden="true">
+      <div class="cp">
+        <div class="cp-screws"><i></i><i></i><i></i><i></i></div>
+        <header class="cp-head"><span>PUPITRE DE SALLE</span><span class="cp-serial">MFP-CP · Nº 01</span></header>
+        <div class="cp-meters">
+          <figure class="meter"><canvas width="240" height="150" data-meter="lamp"></canvas><figcaption>LUMIÈRE</figcaption></figure>
+          <figure class="meter"><canvas width="240" height="150" data-meter="audio"></canvas><figcaption>SON</figcaption></figure>
+          <figure class="meter"><canvas width="240" height="150" data-meter="visitors"></canvas><figcaption>VISITEURS</figcaption></figure>
+        </div>
+        <div class="cp-controls">
+          <div class="cp-group">
+            <div class="knob" tabindex="0" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><div class="knob-cap"><i></i></div></div>
+            <span class="cp-label">VOLUME</span>
+          </div>
+          <div class="cp-group faders">
+            <label class="fader"><input type="range" min="0" max="1" step="0.01" data-set="lamp" aria-label="Lampe"><span class="cp-label">LAMPE</span></label>
+            <label class="fader"><input type="range" min="0" max="1" step="0.01" data-set="neon" aria-label="Néons"><span class="cp-label">NÉONS</span></label>
+          </div>
+          <div class="cp-group levers">
+            <button type="button" class="lever" data-toggle="ambient" aria-pressed="true"><span class="lever-arm"></span><span class="cp-label">AMBIANCE</span></button>
+            <button type="button" class="lever" data-toggle="bloom" aria-pressed="true"><span class="lever-arm"></span><span class="cp-label">LUEUR</span></button>
+            <button type="button" class="lever" data-toggle="parallax" aria-pressed="true"><span class="lever-arm"></span><span class="cp-label">TÊTE</span></button>
+          </div>
+          <div class="cp-group power">
+            <button type="button" class="cp-btn blue" data-cmd="lock"><span>SORTIR</span></button>
+            <div class="keyslot" role="button" tabindex="0" aria-label="Tourner la clé"><div class="key"></div></div>
+            <button type="button" class="cp-btn red" data-cmd="off" disabled><span>ÉTEINDRE</span></button>
+          </div>
+        </div>
+        <div class="cp-quality">
+          <span class="cp-label">GRAPHISMES</span>
+          <div class="cp-rotary" role="radiogroup" aria-label="Graphismes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- La boîte aux lettres -->
+    <section id="post-panel" class="overlay" aria-label="Boîte aux lettres" aria-hidden="true">
+      <div class="pb">
+        <header class="pb-head"><span>COURRIER PNEUMATIQUE</span><span class="pb-count"></span></header>
+        <ul class="pb-letters"></ul>
+        <p class="pb-empty">La boîte est vide pour l'instant.</p>
+      </div>
+    </section>
+
+    <!-- La porte d'entrée -->
+    <section id="door-ui" aria-label="Entrée du musée">
+      <div class="door-card">
+        <p class="door-kicker">Nuit de l'Info · <span class="door-time"></span></p>
+        <h1><span>Musée des</span> Futurs proches</h1>
+        <p class="door-sub">De 2027 à 2046, un livre par année.<br />Prenez place au bureau et découvrez les objets, les essais et les histoires de ces vingt futurs proches.</p>
+        <button type="button" id="enter" class="door-btn"><span>Commencer la visite</span><kbd>Entrée</kbd></button>
+        <p class="door-note">Une exposition de fiction. Le son se règle au pupitre.</p>
+        <p class="door-index"><span>2027 — 2046</span><span>20 livres · 12 mois par année</span></p>
+      </div>
+    </section>
+
+    <div id="toasts" aria-live="polite"></div>
+    <div id="tip" role="tooltip" hidden><b></b><small></small></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="veil" aria-hidden="true"></div>
+
+    <section id="outro" aria-label="Fin de visite" hidden>
+      <p class="kicker">Fin de la visite</p>
+      <h2>À une prochaine visite.</h2>
+      <p>Votre carnet sera toujours là quand vous reviendrez.</p>
+      <button type="button" class="door-btn" id="relight"><span>Rallumer</span></button>
+    </section>
+
+    <div id="loader" role="status" aria-live="polite">
+      <div class="ld-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" /><circle class="ld-arc" cx="60" cy="60" r="52" /></svg><span class="ld-pct">0</span></div>
+      <p class="ld-title">Préparation de la visite</p>
+      <p class="ld-step">Chargement…</p>
+    </div>
+
+    <script>
+      if (location.port === '5173') {
+        document.getElementById('map-return').href = `http://${location.hostname}:5500/LG/v1/index.html`;
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

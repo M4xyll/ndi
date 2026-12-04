@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORBITE 7 — Casino orbital</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fond: #100b15;
+      --carte: #201624;
+      --bord: #654932;
+      --or: #ffce8b;
+      --texte: #fff3e5;
+      --discret: #c9bbc8;
+      --bleu: #79e7ff;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: var(--texte);
+      background: radial-gradient(ellipse at 70% 0%, #482b42, transparent 55%), var(--fond);
+    }
+
+    button, input, select {
+      font: inherit;
+      color: var(--texte);
+      background: #2a1e2e;
+      border: 1px solid var(--bord);
+      border-radius: 9px;
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; }
+    button:hover:not(:disabled), nav button[aria-pressed="true"] { border-color: var(--or); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
+
+    main { width: min(820px, 94%); margin: 24px auto; }
+    header, nav, .commandes { display: flex; flex-wrap: wrap; gap: 9px; }
+    header { align-items: center; justify-content: space-between; }
+    .commandes { align-items: end; }
+    .solde, .message { color: var(--or); font-weight: 700; }
+    .hero {
+      margin: 16px 0;
+      padding: 25px;
+      border: 1px solid var(--bord);
+      border-radius: 16px;
+      background: linear-gradient(120deg, #21172d, #482335);
+    }
+    .hero h1 { margin: 0; font: bold clamp(2.4rem, 8vw, 4.5rem) Georgia, serif; }
+    .hero small { color: var(--bleu); letter-spacing: .15em; }
+    p { color: var(--discret); }
+    h2 { margin: 0; }
+    label { display: grid; gap: 4px; color: var(--discret); }
+    input { width: 105px; }
+    .action { background: var(--or); color: #26160c; font-weight: 750; }
+    .action:hover:not(:disabled) { background: #ffe4bb; }
+    .jeu {
+      margin-top: 12px;
+      padding: clamp(14px, 4vw, 26px);
+      border: 1px solid var(--bord);
+      border-radius: 16px;
+      background: var(--carte);
+    }
+    .visuel { display: flex; gap: 10px; margin: 17px 0; }
+    .anneau, .tuile {
+      display: grid;
+      place-items: center;
+      width: clamp(50px, 17vw, 75px);
+      aspect-ratio: 1;
+      font-size: 1.65rem;
+      background: #140f20;
+      border: 1px solid var(--bord);
+      border-radius: 10px;
+    }
+    .anneau { border-radius: 50%; border-color: var(--bleu); }
+    .match { border-color: var(--or); box-shadow: 0 0 14px #ffce8b70; }
+    .rouge { color: #ff8b99; }
+    .vert { color: #9af4c8; }
+    .cartes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-height: 1.7em;
+    }
+    .carte {
+      display: inline-grid;
+      place-items: center;
+      min-width: 39px;
+      min-height: 47px;
+      padding: 4px;
+      color: #221929;
+      background: #fff2df;
+      border-radius: 6px;
+      font: bold 1.2rem Georgia, serif;
+    }
+    .carte.rouge { color: #a51d35; }
+    .carte.dos { color: var(--or); background: #593047; border: 1px solid var(--or); }
+    .message { min-height: 1.6em; }
+    table { border-collapse: collapse; font-size: .9rem; }
+    caption { text-align: left; color: var(--discret); }
+    th, td { padding: 5px 10px; border-bottom: 1px solid var(--bord); text-align: left; }
+    footer { margin-top: 14px; color: var(--discret); font-size: .85rem; }
+
+    #salle { position: fixed; inset: 0; overflow: hidden; background: #160e18; }
+    #vue, #vue canvas { width: 100%; height: 100%; }
+    #vue canvas { display: block; touch-action: none; }
+    #hud {
+      position: absolute;
+      inset: 14px 14px auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    #hud span, #aide {
+      padding: 7px 11px;
+      color: var(--or);
+      background: #1b101be8;
+      border: 1px solid #aa774f;
+      border-radius: 8px;
+      font-size: .85rem;
+    }
+    #aide, #interagir {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 92%;
+      text-align: center;
+    }
+    #aide { bottom: 12px; pointer-events: none; }
+    #interagir { bottom: 66px; }
+    #viseur {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #fff1d2;
+      pointer-events: none;
+    }
+    #mobile { display: none; }
+    @media (pointer: coarse) {
+      #aide { display: none; }
+      #mobile {
+        display: grid;
+        position: absolute;
+        bottom: 15px;
+        left: 14px;
+        grid-template-columns: repeat(3, 43px);
+        gap: 5px;
+        touch-action: none;
+        user-select: none;
+      }
+      #mobile button { padding: 9px 0; }
+      #mobile button:first-child { grid-column: 2; }
+      #mobile button:nth-child(2) { grid-column: 1; }
+      #interagir { bottom: 115px; }
+    }
+
+    body.en-3d { overflow: hidden; }
+    body.en-3d:not(.partie) main { display: none; }
+    body.en-3d main > :is(nav, .hero, footer) { display: none; }
+    body.en-3d.partie main {
+      position: fixed;
+      z-index: 2;
+      inset: 4vh 0 auto;
+      max-height: 92vh;
+      overflow: auto;
+      overscroll-behavior: contain;
+      margin: auto;
+      padding: 14px;
+      background: var(--fond);
+      border: 1px solid var(--or);
+      border-radius: 16px;
+      box-shadow: 0 0 0 100vmax #09050bd4;
+    }
+    body.partie #salle :is(#hud, #aide, #mobile, #interagir, #viseur) { visibility: hidden; }
+  </style>
+</head>
+<body>
+
+<section id="salle" aria-label="Salle du casino en 3D" hidden>
+  <div id="vue" tabindex="0" aria-label="Vue à la première personne"></div>
+  <div id="hud">
+    <span>ORBITE 7 · STATION SATURNE</span>
+    <span id="solde-3d">0 coins</span>
+  </div>
+  <div id="viseur" aria-hidden="true"></div>
+  <button id="interagir" class="action" type="button" hidden></button>
+  <div id="aide">ZQSD / WASD : marcher · Souris ou ← → : regarder · E : jouer</div>
+  <div id="mobile" aria-label="Déplacements">
+    <button type="button" data-dir="w" aria-label="Avancer">▲</button>
+    <button type="button" data-dir="a" aria-label="Aller à gauche">◀</button>
+    <button type="button" data-dir="s" aria-label="Reculer">▼</button>
+    <button type="button" data-dir="d" aria-label="Aller à droite">▶</button>
+  </div>
+</section>
+
+<main id="jeux" aria-label="Jeux du casino">
+  <header>
+    <strong class="solde">Solde : <span id="solde">0</span> coins</strong>
+    <button id="retour" type="button" hidden>← Retour dans la salle</button>
+    <button id="reset" type="button">Actualiser le solde</button>
+  </header>
+
+  <div class="hero">
+    <small>STATION SATURNE · 2189</small>
+    <h1>ORBITE 7</h1>
+    <p id="chargement" role="status">Chargement de la salle 3D…</p>
+  </div>
+
+  <nav aria-label="Choisir un jeu">
+    <button data-jeu="reso" aria-pressed="true">Résonance</button>
+    <button data-jeu="roulette" aria-pressed="false">Roulette</button>
+    <button data-jeu="slots" aria-pressed="false">Machines à sous</button>
+    <button data-jeu="bj" aria-pressed="false">Blackjack</button>
+    <button data-jeu="poker" aria-pressed="false">Poker</button>
+  </nav>
+
+  <section class="jeu" id="reso">
+    <h2>Résonance</h2>
+    <p>Mise fixe : 10 coins. Choisis un symbole et un mode. Chacun des trois anneaux tire un symbole au hasard, indépendamment des autres.</p>
+    <div class="commandes">
+      <label>Symbole
+        <select id="r-sym">
+          <option value="☀️">☀️ Soleil</option>
+          <option value="🌙">🌙 Lune</option>
+          <option value="☄️">☄️ Comète</option>
+        </select>
+      </label>
+      <label>Mode
+        <select id="r-mode"><option>Stable</option><option>Surcharge</option></select>
+      </label>
+      <button class="action" id="r-go">Lancer les anneaux</button>
+    </div>
+    <div class="visuel" id="r-vis" aria-hidden="true">
+      <span class="anneau">?</span><span class="anneau">?</span><span class="anneau">?</span>
+    </div>
+    <p class="message" id="r-msg" role="status"></p>
+    <table>
+      <caption>Versements totaux, mise comprise</caption>
+      <thead><tr><th>Symboles trouvés</th><th>Stable</th><th>Surcharge</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>10</td><td>0</td></tr>
+        <tr><td>2</td><td>15</td><td>30</td></tr>
+        <tr><td>3</td><td>50</td><td>80</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="jeu" id="roulette" hidden>
+    <h2>Roulette de Saturne</h2>
+    <p>37 cases, de 0 à 36. Le 0 est vert et fait perdre les paris couleur et pair/impair. Versement : ×2 sur un pari simple, ×36 sur un numéro exact.</p>
+    <div class="commandes">
+      <label>Mise <input id="ru-mise" type="number" min="1" step="1" value="10"></label>
+      <label>Pari
+        <select id="ru-pari">
+          <option value="rouge">Rouge</option><option value="noir">Noir</option>
+          <option value="pair">Pair</option><option value="impair">Impair</option>
+          <option value="numero">Numéro exact</option>
+        </select>
+      </label>
+      <label id="ru-num-label" hidden>Numéro
+        <input id="ru-num" type="number" min="0" max="36" step="1" value="7">
+      </label>
+      <button class="action" id="ru-go">Faire tourner</button>
+    </div>
+    <div class="visuel" aria-hidden="true"><span class="anneau" id="ru-vis">?</span></div>
+    <p class="message" id="ru-msg" role="status"></p>
+  </section>
+
+  <section class="jeu" id="slots" hidden>
+    <h2>Machines à sous — Signal spatial</h2>
+    <p>Trois rouleaux, cinq symboles équiprobables. Une paire rembourse la mise ; trois symboles identiques versent dix fois la mise.</p>
+    <div class="commandes">
+      <label>Mise <input id="s-mise" type="number" min="1" step="1" value="10"></label>
+      <button class="action" id="s-go">Lancer les rouleaux</button>
+    </div>
+    <div class="visuel" id="s-vis" aria-hidden="true">
+      <span class="tuile">?</span><span class="tuile">?</span><span class="tuile">?</span>
+    </div>
+    <p class="message" id="s-msg" role="status"></p>
+  </section>
+
+  <section class="jeu" id="bj" hidden>
+    <h2>Blackjack holographique</h2>
+    <p>Bats le croupier sans dépasser 21. Il s’arrête à 17 ou plus, même avec un As à 11. Un blackjack naturel paie 3 contre 2. Pas de partage ni de doublement.</p>
+    <div class="commandes">
+      <label>Mise <input id="bj-mise" type="number" min="1" step="1" value="10"></label>
+      <button class="action" id="bj-go">Distribuer</button>
+      <button id="bj-tire" disabled>Tirer</button>
+      <button id="bj-reste" disabled>Rester</button>
+    </div>
+    <p>Croupier</p><div class="cartes" id="bj-c">—</div>
+    <p>Ta main</p><div class="cartes" id="bj-j">—</div>
+    <p class="message" id="bj-msg" role="status"></p>
+  </section>
+
+  <section class="jeu" id="poker" hidden>
+    <h2>Poker — Duel orbital</h2>
+    <p>Texas Hold’em simplifié : une seule mise au départ, pas de relances. La meilleure main de cinq cartes gagne. En cas d’égalité, la mise est rendue.</p>
+    <div class="commandes">
+      <label>Mise <input id="p-mise" type="number" min="1" step="1" value="10"></label>
+      <button class="action" id="p-go">Distribuer</button>
+      <button id="p-suite" disabled>Révéler le flop</button>
+      <button id="p-fold" disabled>Se coucher</button>
+    </div>
+    <p>Station</p><div class="cartes" id="p-c">—</div>
+    <p>Cartes communes</p><div class="cartes" id="p-table">—</div>
+    <p>Tes cartes</p><div class="cartes" id="p-j">—</div>
+    <p class="message" id="p-msg" role="status"></p>
+  </section>
+
+  <footer>Les coins misés et gagnés sont synchronisés avec ton compte.</footer>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const format = new Intl.NumberFormat("fr-FR");
+const commandesJeux = [...document.querySelectorAll("nav button[data-jeu]")];
+let solde = 0;
+
+async function apiCasino(body) {
+  const response = await fetch(body ? "/api/games/casino/play" : "/api/games/casino", {
+    method: body ? "POST" : "GET",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401) location.replace(`/connexion.html?next=${encodeURIComponent("casino2.html")}`);
+    throw new Error(result.error || "Impossible de joindre le serveur.");
+  }
+  if (Number.isFinite(result.points)) {
+    solde = result.points;
+    afficherSolde();
+  }
+  return result;
+}
+
+function bilan(result) {
+  return result.net === 0 ? "mise remboursée" : `${result.net > 0 ? "+" : "−"}${format.format(Math.abs(result.net))} coins`;
+}
+
+function selectionner(id) {
+  for (const bouton of commandesJeux) {
+    const actif = bouton.dataset.jeu === id;
+    bouton.setAttribute("aria-pressed", String(actif));
+    $(bouton.dataset.jeu).hidden = !actif;
+  }
+}
+for (const bouton of commandesJeux) {
+  bouton.onclick = () => selectionner(bouton.dataset.jeu);
+}
+
+function msg(id, texte) { $(id).textContent = texte; }
+
+function afficherSolde() {
+  msg("solde", format.format(solde));
+  msg("solde-3d", `${format.format(solde)} coins`);
+}
+
+function tuiles(id, valeurs, classe, choisi) {
+  $(id).replaceChildren(...valeurs.map(valeur => {
+    const span = document.createElement("span");
+    span.className = classe + (valeur === choisi ? " match" : "");
+    span.textContent = valeur;
+    return span;
+  }));
+}
+
+$("reset").onclick = () => {
+  location.reload();
+};
+
+// Résonance
+$("r-go").onclick = async () => {
+  const button = $("r-go"); button.disabled = true;
+  try {
+    const result = await apiCasino({ game: "resonance", symbol: $("r-sym").value, mode: $("r-mode").value });
+    tuiles("r-vis", result.draw, "anneau", $("r-sym").value);
+    msg("r-msg", `${result.draw.join(" ")} — ${result.matches} symbole(s) trouvé(s) · ${bilan(result)}`);
+  } catch (error) { msg("r-msg", error.message); }
+  finally { button.disabled = false; }
+};
+
+// Roulette européenne
+$("ru-pari").onchange = () => {
+  $("ru-num-label").hidden = $("ru-pari").value !== "numero";
+};
+$("ru-go").onclick = async () => {
+  const pari = $("ru-pari").value;
+  const numero = $("ru-num").valueAsNumber;
+  const mise = $("ru-mise").valueAsNumber;
+  const button = $("ru-go"); button.disabled = true;
+  try {
+    const result = await apiCasino({ game: "roulette", choice: pari, number: numero, bet: mise });
+    msg("ru-vis", result.number);
+    $("ru-vis").className = "anneau " + result.color;
+    msg("ru-msg", `La bille tombe sur le ${result.number} ${result.color} · ${bilan(result)}`);
+  } catch (error) { msg("ru-msg", error.message); }
+  finally { button.disabled = false; }
+};
+
+// Machines à sous
+$("s-go").onclick = async () => {
+  const mise = $("s-mise").valueAsNumber;
+  const button = $("s-go"); button.disabled = true;
+  try {
+    const result = await apiCasino({ game: "slots", bet: mise });
+    const annonces = ["", "Triple signal !", "Une paire", "Aucune combinaison"];
+    tuiles("s-vis", result.draw, "tuile");
+    msg("s-msg", `${result.draw.join(" ")} — ${annonces[result.distinct]} · ${bilan(result)}`);
+  } catch (error) { msg("s-msg", error.message); }
+  finally { button.disabled = false; }
+};
+
+function afficherCartes(id, cartes, total) {
+  const noms = { 11: "V", 12: "D", 13: "R", 14: "A" };
+  const affichage = cartes.map(c => {
+    const span = document.createElement("span");
+    span.className = "carte";
+    if (!c) {
+      span.classList.add("dos");
+      span.textContent = "◆";
+      span.setAttribute("aria-label", "Carte cachée");
+    } else {
+      const rang = c.rank ?? c.rang;
+      const couleur = c.suit ?? c.couleur;
+      span.textContent = `${noms[rang] || rang}${couleur}`;
+      if (couleur === "♥" || couleur === "♦") span.classList.add("rouge");
+    }
+    return span;
+  });
+  if (total !== undefined) affichage.push(` · ${total}`);
+  $(id).replaceChildren(...(affichage.length ? affichage : ["—"]));
+}
+
+// Blackjack
+let bj = null;
+function totalBj(cartes) {
+  let total = 0, as = 0;
+  for (const { rang } of cartes) {
+    if (rang === 14) { total += 11; as++; }
+    else total += Math.min(rang, 10);
+  }
+  while (total > 21 && as > 0) { total -= 10; as--; }
+  return total;
+}
+
+function etatBj(actif) {
+  $("bj-go").disabled = $("bj-mise").disabled = actif;
+  $("bj-tire").disabled = $("bj-reste").disabled = !actif;
+}
+
+function afficherBj(result) {
+  bj = result.finished ? null : result;
+  afficherCartes("bj-j", result.player, totalBj(result.player.map(c => ({ rang: c.rank }))));
+  const cartesCroupier = result.dealer;
+  afficherCartes("bj-c", cartesCroupier, result.finished ? totalBj(cartesCroupier.map(c => ({ rang: c.rank }))) : undefined);
+  etatBj(!result.finished);
+  if (!result.finished) return msg("bj-msg", "À toi : tirer ou rester ?");
+  const textes = { blackjack: "Blackjack ! Payé 3 contre 2", "dealer-blackjack": "Blackjack du croupier", push: "Égalité", bust: "Tu dépasses 21", win: "Tu gagnes", lose: "Le croupier gagne" };
+  msg("bj-msg", `${textes[result.outcome]} · ${bilan(result)}`);
+}
+
+$("bj-go").onclick = async () => {
+  const mise = $("bj-mise").valueAsNumber;
+  try { afficherBj(await apiCasino({ game: "blackjack", action: "start", bet: mise })); }
+  catch (error) { msg("bj-msg", error.message); }
+};
+
+async function actionBj(action) {
+  if (!bj) return;
+  $("bj-tire").disabled = $("bj-reste").disabled = true;
+  try { afficherBj(await apiCasino({ game: "blackjack", action })); }
+  catch (error) { msg("bj-msg", error.message); etatBj(true); }
+}
+
+$("bj-reste").onclick = () => actionBj("stand");
+$("bj-tire").onclick = () => actionBj("hit");
+
+// Poker : catégorie de main, puis cartes de départage
+let poker = null;
+const combinaisons = [
+  "carte haute", "paire", "deux paires", "brelan", "quinte",
+  "couleur", "full", "carré", "quinte flush"
+];
+
+function comparer(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff) return diff;
+  }
+  return 0;
+}
+
+function scoreCinq(cartes) {
+  const valeurs = cartes.map(c => c.rang).sort((a, b) => b - a);
+  const compte = new Map();
+  for (const v of valeurs) compte.set(v, (compte.get(v) || 0) + 1);
+  const groupes = [...compte].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const rangs = groupes.map(g => g[0]);
+  const premier = groupes[0][1], second = groupes[1]?.[1] || 0;
+  const quinte = compte.size !== 5 ? 0 :
+    valeurs[0] - valeurs[4] === 4 ? valeurs[0] :
+    valeurs.join(",") === "14,5,4,3,2" ? 5 : 0;
+  const couleur = cartes.every(c => c.couleur === cartes[0].couleur);
+
+  if (couleur && quinte) return [8, quinte];
+  if (premier === 4) return [7, ...rangs];
+  if (premier === 3 && second === 2) return [6, ...rangs];
+  if (couleur) return [5, ...valeurs];
+  if (quinte) return [4, quinte];
+  if (premier === 3) return [3, ...rangs];
+  if (premier === 2 && second === 2) return [2, ...rangs];
+  if (premier === 2) return [1, ...rangs];
+  return [0, ...valeurs];
+}
+
+function meilleureMain(sept) {
+  let meilleur = [-1];
+  for (let i = 0; i < 6; i++) {
+    for (let j = i + 1; j < 7; j++) {
+      const score = scoreCinq(sept.filter((_, k) => k !== i && k !== j));
+      if (comparer(score, meilleur) > 0) meilleur = score;
+    }
+  }
+  return meilleur;
+}
+
+function etatPoker(actif) {
+  $("p-go").disabled = $("p-mise").disabled = actif;
+  $("p-suite").disabled = $("p-fold").disabled = !actif;
+}
+
+function afficherPoker(result) {
+  poker = result.finished ? null : result;
+  afficherCartes("p-j", result.player);
+  afficherCartes("p-c", result.dealer);
+  afficherCartes("p-table", result.table);
+  etatPoker(!result.finished);
+  if (!result.finished) {
+    msg("p-suite", { 0: "Révéler le flop", 3: "Révéler le tournant", 4: "Révéler la rivière", 5: "Comparer les mains" }[result.stage]);
+    return msg("p-msg", result.stage === 0 ? "Les cartes sont distribuées." : "Les cartes communes sont révélées.");
+  }
+  if (result.outcome === "fold") return msg("p-msg", `Tu te couches : la station gagne · ${bilan(result)}`);
+  const annonce = result.outcome === "win" ? "Tu gagnes !" : result.outcome === "lose" ? "La station gagne." : "Égalité.";
+  msg("p-msg", `${annonce} Toi : ${combinaisons[result.playerScore[0]]} ; station : ${combinaisons[result.dealerScore[0]]}. · ${bilan(result)}`);
+}
+
+$("p-go").onclick = async () => {
+  const mise = $("p-mise").valueAsNumber;
+  try { afficherPoker(await apiCasino({ game: "poker", action: "start", bet: mise })); }
+  catch (error) { msg("p-msg", error.message); }
+};
+
+$("p-suite").onclick = async () => {
+  if (!poker) return;
+  $("p-suite").disabled = $("p-fold").disabled = true;
+  try { afficherPoker(await apiCasino({ game: "poker", action: "reveal" })); }
+  catch (error) { msg("p-msg", error.message); etatPoker(true); }
+};
+
+$("p-fold").onclick = async () => {
+  if (!poker) return;
+  $("p-suite").disabled = $("p-fold").disabled = true;
+  try { afficherPoker(await apiCasino({ game: "poker", action: "fold" })); }
+  catch (error) { msg("p-msg", error.message); etatPoker(true); }
+};
+
+apiCasino()
+  .then(state => {
+    if (state.blackjack) afficherBj(state.blackjack);
+    if (state.poker) afficherPoker(state.poker);
+  })
+  .catch(error => msg("chargement", error.message));
+
+// Salle 3D : si la bibliothèque ou WebGL est indisponible, le menu reste ouvert.
+import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")
+  .then(demarrer3D)
+  .catch(erreur => {
+    document.body.classList.remove("en-3d", "partie");
+    $("salle").hidden = true;
+    $("retour").hidden = true;
+    msg("chargement", "La salle 3D n’a pas pu se charger. Tu peux jouer avec le menu ci-dessous.");
+    console.warn("ORBITE 7 :", erreur);
+  });
+
+function demarrer3D(T) {
+  const salle = $("salle"), vue = $("vue"), interaction = $("interagir");
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  const canvas = renderer.domElement;
+  vue.append(canvas);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x1b111b);
+  scene.fog = new T.Fog(0x1b111b, 19, 39);
+
+  const camera = new T.PerspectiveCamera(67, 1, .06, 55);
+  camera.rotation.order = "YXZ";
+  camera.position.set(0, 1.66, 8.1);
+
+  const mat = (color, options = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...options });
+  const brillant = color => new T.MeshBasicMaterial({ color });
+  const bois = mat(0x412018);
+  const noyer = mat(0x683629);
+  const or = mat(0xd0a058, { metalness: .48, roughness: .36 });
+  const noir = mat(0x171622);
+  const cuir = mat(0x591e33, { roughness: .55 });
+  const feutre = mat(0x115e45);
+  const bleu = mat(0x1c4868);
+  const bordeaux = mat(0x6a243e);
+  const ivoire = mat(0xece0ca);
+
+  function mesh(geo, materiau, x, y, z) {
+    const objet = new T.Mesh(geo, materiau);
+    objet.position.set(x, y, z);
+    scene.add(objet);
+    return objet;
+  }
+
+  function boite(x, y, z, l, h, p, m) {
+    return mesh(new T.BoxGeometry(l, h, p), m, x, y, z);
+  }
+
+  function disque(x, y, z, rx, rz, h, m, segments = 36) {
+    const objet = mesh(new T.CylinderGeometry(1, 1, h, segments), m, x, y, z);
+    objet.scale.set(rx, 1, rz);
+    return objet;
+  }
+
+  function texture(w, h, dessiner) {
+    const toile = document.createElement("canvas");
+    toile.width = w;
+    toile.height = h;
+    dessiner(toile.getContext("2d"));
+    const tex = new T.CanvasTexture(toile);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  }
+
+  function imageMur(x, y, z, l, h, tex) {
+    boite(x, y, z - .05, l + .10, h + .10, .10, or);
+    return mesh(new T.PlaneGeometry(l, h), new T.MeshBasicMaterial({ map: tex }), x, y, z + .01);
+  }
+
+  function enseigne(x, y, z, l, titre, sousTitre, accent) {
+    return imageMur(x, y, z, l, l * .3125, texture(512, 160, ctx => {
+      ctx.fillStyle = "#110e19";
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(7, 7, 498, 146);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff1d6";
+      ctx.font = "bold 49px Georgia";
+      ctx.fillText(titre, 256, 72, 462);
+      ctx.fillStyle = accent;
+      ctx.font = "bold 20px system-ui";
+      ctx.fillText(sousTitre, 256, 117, 460);
+    }));
+  }
+
+  // Moquette et décor de la salle
+  const tapis = texture(256, 256, ctx => {
+    ctx.fillStyle = "#43192e";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 3) {
+      for (let x = 0; x < 256; x += 3) {
+        ctx.fillStyle = (x * 7 + y * 13) % 17 < 8 ? "#ffffff0c" : "#00000015";
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+    for (const x of [64, 192]) {
+      for (const y of [64, 192]) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeStyle = "#aa7558";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-23, -23, 46, 46);
+        ctx.strokeStyle = "#78425d";
+        ctx.strokeRect(-31, -31, 62, 62);
+        ctx.fillStyle = "#bb8b6a";
+        ctx.fillRect(-3, -3, 6, 6);
+        ctx.restore();
+      }
+    }
+  });
+  tapis.wrapS = tapis.wrapT = T.RepeatWrapping;
+  tapis.repeat.set(10, 8);
+  boite(0, -.12, 0, 26, .24, 22, mat(0xffffff, { map: tapis }));
+  boite(0, 4.59, 0, 26, .18, 22, mat(0x352331));
+
+  for (const z of [-11, 11]) {
+    boite(0, 2.25, z, 26, 4.5, .25, bois);
+    for (let x = -12; x <= 12; x += 2) {
+      boite(x, 2.14, z * .983, 1.79, 3.8, .10, noyer);
+      boite(x, 2.14, z * .976, .025, 3.65, .025, or);
+    }
+    boite(0, .20, z * .975, 26, .23, .10, noir);
+    boite(0, 4.19, z * .975, 26, .07, .12, or);
+  }
+  for (const x of [-13, 13]) {
+    boite(x, 2.25, 0, .25, 4.5, 22, bois);
+    for (let z = -10; z <= 10; z += 2) {
+      boite(x * .985, 2.14, z, .10, 3.8, 1.79, noyer);
+      boite(x * .978, 2.14, z, .025, 3.65, .025, or);
+    }
+    boite(x * .978, .20, 0, .10, .23, 22, noir);
+    boite(x * .978, 4.19, 0, .12, .07, 22, or);
+  }
+
+  scene.add(new T.HemisphereLight(0xffe6d5, 0x754459, 1.55));
+  const lueur = brillant(0xffdaa4);
+  for (const x of [-8, 0, 8]) {
+    for (const z of [-6.4, 3.4]) {
+      disque(x, 4.33, z, .78, .78, .17, or);
+      disque(x, 4.20, z, .67, .67, .08, lueur);
+      const lampe = new T.PointLight(0xffce98, 56, 13, 2);
+      lampe.position.set(x, 4.02, z);
+      scene.add(lampe);
+    }
+  }
+
+  // Baie panoramique : illustration de Saturne dessinée dans le navigateur.
+  const saturne = texture(1024, 384, ctx => {
+    const ciel = ctx.createLinearGradient(0, 0, 1024, 384);
+    ciel.addColorStop(0, "#0b132b");
+    ciel.addColorStop(1, "#28172c");
+    ctx.fillStyle = ciel;
+    ctx.fillRect(0, 0, 1024, 384);
+    for (let i = 0; i < 180; i++) {
+      const x = (i * 193 + i * i * 7) % 1024;
+      const y = (i * 97 + i * i * 3) % 384;
+      ctx.fillStyle = i % 4 === 0 ? "#fff0cb" : "#a8bad7";
+      ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+    }
+    ctx.save();
+    ctx.translate(540, 189);
+    ctx.rotate(-.25);
+    for (const [r, l, couleur] of [[225, 7, "#b98570"], [205, 18, "#ceab86"], [176, 11, "#8f6c68"]]) {
+      ctx.strokeStyle = couleur;
+      ctx.lineWidth = l;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * .24, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const planete = ctx.createLinearGradient(-84, -92, 83, 91);
+    planete.addColorStop(0, "#ffe1a3");
+    planete.addColorStop(.55, "#ce946e");
+    planete.addColorStop(1, "#694452");
+    ctx.fillStyle = planete;
+    ctx.beginPath();
+    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.fill();
+    for (const [r, l, couleur] of [[225, 7, "#b98570"], [205, 18, "#ceab86"], [176, 11, "#8f6c68"]]) {
+      ctx.strokeStyle = couleur;
+      ctx.lineWidth = l;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * .24, 0, 0, Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+  imageMur(0, 2.08, -10.67, 6.7, 2.51, saturne);
+  enseigne(0, 3.93, -10.66, 2.8, "ORBITE 7", "STATION SATURNE · 2189", "#ffd28c");
+
+  const obstacles = [], postes = [], anneaux = [], hologrammes = [];
+  function bloquer(x, z, rx, rz) { obstacles.push({ x, z, rx, rz }); }
+  function poste(id, nom, x, z, distance = 1.53) {
+    postes.push({ id, nom, x, z: z + distance });
+  }
+
+  const ombreTex = texture(128, 128, ctx => {
+    const flou = ctx.createRadialGradient(64, 64, 8, 64, 64, 64);
+    flou.addColorStop(0, "rgba(0,0,0,.65)");
+    flou.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = flou;
+    ctx.fillRect(0, 0, 128, 128);
+  });
+  const ombreMat = new T.MeshBasicMaterial({ map: ombreTex, transparent: true, depthWrite: false });
+
+  function ombre(x, z, l, p) {
+    const forme = mesh(new T.PlaneGeometry(l, p), ombreMat, x, .009, z);
+    forme.rotation.x = -Math.PI / 2;
+  }
+
+  function chaise(x, z) {
+    disque(x, .10, z, .27, .27, .10, noir, 22);
+    disque(x, .32, z, .065, .065, .49, or, 18);
+    disque(x, .60, z, .29, .27, .14, cuir, 24);
+    boite(x, .84, z + .23, .44, .36, .12, cuir);
+    bloquer(x, z, .24, .24);
+  }
+
+  function table(x, z, tissu) {
+    ombre(x, z, 4.6, 3.0);
+    disque(x, .14, z, 1.54, .71, .24, noir);
+    disque(x, .55, z, 1.36, .57, .81, bois);
+    disque(x, .98, z, 1.82, .91, .21, cuir);
+    disque(x, 1.10, z, 1.74, .83, .045, or);
+    disque(x, 1.13, z, 1.67, .77, .035, tissu);
+    bloquer(x, z, 1.79, .89);
+    chaise(x - 1.06, z + 1.34);
+    chaise(x + 1.06, z + 1.34);
+  }
+
+  function hologramme(x, z, rotation, couleur, variante = 0, debout = false) {
+    const groupe = new T.Group();
+    groupe.position.set(x, 0, z);
+    groupe.rotation.y = rotation;
+    scene.add(groupe);
+
+    const matHolo = new T.MeshBasicMaterial({
+      color: couleur,
+      transparent: true,
+      opacity: .43,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      side: T.DoubleSide
+    });
+    const matFil = new T.MeshBasicMaterial({
+      color: couleur,
+      transparent: true,
+      opacity: .20,
+      wireframe: true,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    });
+    const matLueur = new T.MeshBasicMaterial({
+      color: couleur,
+      transparent: true,
+      opacity: .65,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    });
+
+    function partie(geometrie, px, py, pz, materiau = matHolo, rx = 0, ry = 0, rz = 0) {
+      const objet = new T.Mesh(geometrie, materiau);
+      objet.position.set(px, py, pz);
+      objet.rotation.set(rx, ry, rz);
+      groupe.add(objet);
+      return objet;
+    }
+
+    const hauteurBuste = debout ? 1.22 : 1.13;
+    const hauteurTete = debout ? 1.78 : 1.67;
+    // Socle de projection et faisceau conique très léger.
+    partie(new T.TorusGeometry(.34, .018, 8, 40), 0, .035, 0, matLueur, Math.PI / 2);
+    partie(new T.TorusGeometry(.23, .008, 6, 32), 0, .052, 0, matLueur, Math.PI / 2);
+    const faisceau = partie(new T.CylinderGeometry(.13, .43, debout ? 1.72 : 1.58, 24, 1, true),
+      0, debout ? .89 : .82, 0,
+      new T.MeshBasicMaterial({ color: couleur, transparent: true, opacity: .035,
+        blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+
+    // Silhouette stylisée : jambes, buste, tête et visière lumineuse.
+    if (debout) {
+      partie(new T.CylinderGeometry(.075, .095, .72, 10), -.13, .47, 0, matHolo, 0, 0, -.05);
+      partie(new T.CylinderGeometry(.075, .095, .72, 10), .13, .47, 0, matHolo, 0, 0, .05);
+    } else {
+      partie(new T.CylinderGeometry(.075, .09, .48, 10), -.14, .43, -.16, matHolo, 0, 0, -.05);
+      partie(new T.CylinderGeometry(.075, .09, .48, 10), .14, .43, -.16, matHolo, 0, 0, .05);
+      partie(new T.CylinderGeometry(.08, .10, .45, 10), -.14, .72, .02, matHolo, Math.PI / 2, 0, 0);
+      partie(new T.CylinderGeometry(.08, .10, .45, 10), .14, .72, .02, matHolo, Math.PI / 2, 0, 0);
+    }
+    partie(new T.CylinderGeometry(.22, .29, .56, 16), 0, hauteurBuste, 0, matHolo);
+    partie(new T.CylinderGeometry(.225, .295, .565, 10), 0, hauteurBuste, 0, matFil);
+    partie(new T.SphereGeometry(.18, 18, 12), 0, hauteurTete, 0, matHolo);
+    partie(new T.BoxGeometry(.27, .055, .025), 0, hauteurTete + .02, -.164, matLueur);
+
+    const geste = variante % 3;
+    const brasGauche = partie(new T.CylinderGeometry(.045, .055, .54, 9), -.29, hauteurBuste + .02, -.05, matHolo,
+      geste === 1 ? -1.05 : -.35, 0, geste === 1 ? -.78 : -.18);
+    const brasDroit = partie(new T.CylinderGeometry(.045, .055, .54, 9), .29, hauteurBuste + .02, -.05, matHolo,
+      geste === 2 ? -1.1 : -.5, 0, geste === 2 ? .72 : .18);
+
+    const balayages = [];
+    for (let i = 0; i < 4; i++) {
+      const ligne = partie(new T.TorusGeometry(.25 - i * .018, .008, 5, 28), 0, .76 + i * .25, 0, matLueur, Math.PI / 2);
+      balayages.push(ligne);
+    }
+    hologrammes.push({
+      groupe, matHolo, matFil, matLueur, faisceau, balayages,
+      brasGauche, brasDroit,
+      rotationBrasGauche: brasGauche.rotation.z,
+      rotationBrasDroit: brasDroit.rotation.z,
+      phase: variante * 1.37 + x * .21 + z * .13,
+      baseY: groupe.position.y
+    });
+  }
+
+  function carteDecor(x, z, angle) {
+    boite(x, 1.155, z, .16, .014, .23, ivoire).rotation.y = angle;
+    boite(x, 1.164, z, .056, .005, .07, bordeaux).rotation.y = angle;
+  }
+
+  // Tables de roulette, blackjack et poker
+  table(-6.3, -4.8, feutre);
+  enseigne(-6.3, 2.58, -5.31, 2.9, "ROULETTE", "TABLE EUROPÉENNE", "#ffcb81");
+  disque(-7.06, 1.22, -4.8, .55, .55, .14, or);
+  for (let i = 0; i < 37; i++) {
+    const a = i * Math.PI * 2 / 37;
+    boite(-7.06 + Math.cos(a) * .41, 1.303, -4.8 + Math.sin(a) * .41,
+      .16, .022, .064, i === 0 ? feutre : i % 2 ? bordeaux : noir).rotation.y = -a;
+  }
+  disque(-7.06, 1.32, -4.8, .23, .23, .10, noyer);
+  disque(-7.06, 1.42, -4.8, .054, .054, .14, or);
+  for (let i = 0; i < 9; i++) {
+    boite(-6.34 + (i % 3) * .27, 1.151, -5.04 + Math.floor(i / 3) * .22,
+      .23, .009, .18, i % 2 ? noir : bordeaux);
+  }
+  poste("roulette", "Roulette", -6.3, -4.8);
+
+  for (const jeu of [
+    { id: "bj", nom: "Blackjack", titre: "BLACKJACK", sous: "SALON HOLOGRAPHIQUE",
+      x: 6.3, z: -4.8, tissu: bleu, accent: "#79e7ff" },
+    { id: "poker", nom: "Poker", titre: "POKER", sous: "DUEL ORBITAL",
+      x: 6.3, z: 2.9, tissu: bordeaux, accent: "#ff9fbe" }
+  ]) {
+    table(jeu.x, jeu.z, jeu.tissu);
+    enseigne(jeu.x, 2.58, jeu.z - .48, 2.9, jeu.titre, jeu.sous, jeu.accent);
+    for (let i = 0; i < (jeu.id === "poker" ? 5 : 2); i++) {
+      carteDecor(jeu.x + (i - 2) * .24, jeu.z, i * .06);
+    }
+    for (let i = 0; i < 5; i++) {
+      disque(jeu.x + .73, 1.16 + i * .024, jeu.z + .28,
+        .077, .077, .024, i % 2 ? ivoire : jeu.tissu, 16);
+    }
+    poste(jeu.id, jeu.nom, jeu.x, jeu.z);
+  }
+
+  // Clients et croupiers holographiques autour des tables.
+  // Les couleurs différencient les projections de chaque salon.
+  for (const salon of [
+    { x: -6.3, z: -4.8, couleur: 0x65f4ff, depart: 0 },
+    { x: 6.3, z: -4.8, couleur: 0x7de9ff, depart: 3 },
+    { x: 6.3, z: 2.9, couleur: 0xff71db, depart: 6 }
+  ]) {
+    hologramme(salon.x - 1.06, salon.z + 1.34, 0, salon.couleur, salon.depart);
+    hologramme(salon.x + 1.06, salon.z + 1.34, 0, salon.couleur, salon.depart + 1);
+    hologramme(salon.x, salon.z - 1.08, Math.PI, salon.couleur, salon.depart + 2, true);
+    const halo = new T.PointLight(salon.couleur, 5, 3.8, 2);
+    halo.position.set(salon.x, 1.35, salon.z);
+    scene.add(halo);
+  }
+
+  // Rangée de trois machines à sous
+  enseigne(-7.2, 3.02, 2.15, 3.85, "SIGNAL SPATIAL", "MACHINES À SOUS", "#86e6ff");
+  for (let i = 0; i < 3; i++) {
+    const x = -8.7 + i * 1.5, z = 2.6;
+    const accent = ["#6adbf9", "#e884ff", "#ffbc70"][i];
+    const neon = brillant(accent);
+    ombre(x, z, 1.8, 1.55);
+    boite(x, .53, z, 1.14, 1.06, .82, noir);
+    boite(x, 1.61, z - .07, 1.12, 1.10, .66, noir);
+    boite(x, 1.04, z + .29, 1.14, .15, .55, noyer);
+    boite(x, .49, z + .418, .58, .26, .025, bois);
+    boite(x, .49, z + .438, .44, .08, .022, or);
+    for (const cote of [-1, 1]) {
+      boite(x + cote * .53, 1.60, z + .29, .035, .96, .035, neon);
+    }
+    enseigne(x, 1.70, z + .285, .88, ["7 · 7 · 7", "★ · 7 · ★", "7 · ★ · 7"][i],
+      "SIGNAL " + (i + 1), accent);
+    boite(x + .30, 1.13, z + .47, .16, .035, .12, neon);
+    boite(x - .13, 1.13, z + .47, .18, .025, .09, or);
+    bloquer(x, z, .58, .57);
+    poste("slots", `Machine à sous ${i + 1}`, x, z, 1.16);
+  }
+
+  // Pupitre de Résonance et anneaux animés
+  ombre(0, -7, 2.8, 2);
+  disque(0, .46, -7, 1.03, .69, .91, noir);
+  disque(0, .95, -7, 1.12, .76, .12, or);
+  enseigne(0, .65, -6.26, 1.65, "RÉSONANCE", "JEU SIGNATURE", "#75f3ff");
+  for (let i = 0; i < 3; i++) {
+    anneaux.push(mesh(new T.TorusGeometry(.36 + i * .14, .025, 12, 48),
+      brillant([0x84f7ff, 0xffc382, 0xd88fff][i]), 0, 1.86, -7));
+  }
+  bloquer(0, -7, 1.12, .76);
+  poste("reso", "Résonance", 0, -7);
+
+  // Déplacement, interactions et retour à la même position
+  const touches = new Set();
+  const commandes = new Set([
+    "w", "z", "a", "q", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"
+  ]);
+  let proche = null, yaw = 0, pitch = 0, geste = null;
+  const enJeu = () => document.body.classList.contains("partie");
+
+  function ouvrir() {
+    if (!proche || enJeu()) return;
+    touches.clear();
+    geste = null;
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    selectionner(proche.id);
+    document.body.classList.add("partie");
+    salle.inert = true;
+    $("jeux").scrollTop = 0;
+    $("retour").focus();
+  }
+
+  function fermer() {
+    document.body.classList.remove("partie");
+    salle.inert = false;
+    touches.clear();
+    vue.focus({ preventScroll: true });
+  }
+
+  $("retour").onclick = fermer;
+  interaction.onclick = ouvrir;
+
+  window.addEventListener("keydown", e => {
+    const touche = e.key.toLowerCase();
+    if (enJeu()) {
+      if (touche === "escape") fermer();
+      return;
+    }
+    if (commandes.has(touche)) {
+      e.preventDefault();
+      touches.add(touche);
+    }
+    if (touche === "e" && !e.repeat) ouvrir();
+  });
+  window.addEventListener("keyup", e => touches.delete(e.key.toLowerCase()));
+  window.addEventListener("blur", () => touches.clear());
+
+  function regarder(dx, dy) {
+    yaw -= dx * .0028;
+    pitch = T.MathUtils.clamp(pitch - dy * .0028, -1.05, 1.05);
+  }
+
+  document.addEventListener("mousemove", e => {
+    if (!enJeu() && document.pointerLockElement === canvas) regarder(e.movementX, e.movementY);
+  });
+
+  // Le glisser fonctionne sur mobile et si le verrouillage souris est refusé.
+  canvas.addEventListener("pointerdown", e => {
+    if (enJeu() || geste || document.pointerLockElement === canvas ||
+        (e.pointerType === "mouse" && e.button !== 0)) return;
+    geste = { id: e.pointerId, x: e.clientX, y: e.clientY, bouge: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (geste?.id !== e.pointerId || enJeu()) return;
+    const dx = e.clientX - geste.x, dy = e.clientY - geste.y;
+    if (dx || dy) geste.bouge = true;
+    regarder(dx, dy);
+    geste.x = e.clientX;
+    geste.y = e.clientY;
+  });
+
+  canvas.addEventListener("pointerup", e => {
+    if (geste?.id !== e.pointerId) return;
+    const clicSouris = !geste.bouge && e.pointerType === "mouse";
+    geste = null;
+    if (clicSouris && !document.pointerLockElement && canvas.requestPointerLock) {
+      try { canvas.requestPointerLock()?.catch(() => {}); } catch {}
+    }
+  });
+
+  for (const event of ["pointercancel", "lostpointercapture"]) {
+    canvas.addEventListener(event, e => {
+      if (geste?.id === e.pointerId) geste = null;
+    });
+  }
+
+  for (const bouton of document.querySelectorAll("#mobile button")) {
+    bouton.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      bouton.setPointerCapture(e.pointerId);
+      touches.add(bouton.dataset.dir);
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      bouton.addEventListener(event, () => touches.delete(bouton.dataset.dir));
+    }
+  }
+
+  function libre(x, z) {
+    const rayon = .23;
+    return Math.abs(x) < 12.52 && Math.abs(z) < 10.51 &&
+      !obstacles.some(o =>
+        Math.abs(x - o.x) < o.rx + rayon && Math.abs(z - o.z) < o.rz + rayon
+      );
+  }
+
+  function redimensionner() {
+    const w = Math.max(1, salle.clientWidth);
+    const h = Math.max(1, salle.clientHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    renderer.render(scene, camera);
+  }
+
+  salle.hidden = false;
+  $("retour").hidden = false;
+  document.body.classList.add("en-3d");
+  window.addEventListener("resize", redimensionner);
+  redimensionner();
+
+  let precedent = performance.now();
+  function frame(maintenant) {
+    const dt = Math.min((maintenant - precedent) / 1000, .05);
+    precedent = maintenant;
+
+    if (!enJeu()) {
+      if (touches.has("arrowleft")) yaw += 1.8 * dt;
+      if (touches.has("arrowright")) yaw -= 1.8 * dt;
+
+      const avant = Number(["z", "w", "arrowup"].some(t => touches.has(t))) -
+        Number(["s", "arrowdown"].some(t => touches.has(t)));
+      const droite = Number(touches.has("d")) -
+        Number(["q", "a"].some(t => touches.has(t)));
+
+      const pas = 3.8 * dt / (Math.hypot(avant, droite) || 1);
+      const dx = (-Math.sin(yaw) * avant + Math.cos(yaw) * droite) * pas;
+      const dz = (-Math.cos(yaw) * avant - Math.sin(yaw) * droite) * pas;
+      const p = camera.position;
+
+      if (libre(p.x + dx, p.z)) p.x += dx;
+      if (libre(p.x, p.z + dz)) p.z += dz;
+      camera.rotation.set(pitch, yaw, 0);
+
+      proche = null;
+      let distance = 1.32;
+      for (const station of postes) {
+        const d = Math.hypot(p.x - station.x, p.z - station.z);
+        if (d < distance) {
+          proche = station;
+          distance = d;
+        }
+      }
+
+      interaction.hidden = !proche;
+      if (proche) {
+        const texte = `Jouer : ${proche.nom}`;
+        if (interaction.textContent !== texte) interaction.textContent = texte;
+      }
+
+      anneaux.forEach((anneau, i) => {
+        anneau.rotation.x = maintenant * .00048 * (i + 1);
+        anneau.rotation.y = maintenant * .00037 * (i + 1) + i;
+      });
+      hologrammes.forEach((holo, i) => {
+        const temps = maintenant * .001 + holo.phase;
+        holo.groupe.position.y = holo.baseY + Math.sin(temps * 1.45) * .022;
+        holo.matHolo.opacity = .39 + Math.sin(temps * 3.1) * .055;
+        holo.matFil.opacity = .16 + Math.sin(temps * 4.3 + i) * .04;
+        holo.faisceau.material.opacity = .026 + Math.sin(temps * 2.2) * .012;
+        holo.balayages.forEach((ligne, index) => {
+          ligne.position.y = .67 + ((temps * .22 + index * .27) % 1.08);
+          ligne.rotation.z = temps * .08 * (index % 2 ? -1 : 1);
+        });
+        holo.brasGauche.rotation.z = holo.rotationBrasGauche + Math.sin(temps * 1.2) * .025;
+        holo.brasDroit.rotation.z = holo.rotationBrasDroit - Math.sin(temps * 1.1) * .025;
+      });
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

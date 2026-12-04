@@ -1,0 +1,176 @@
+@import url("style.css");
+@import url("futurfont.css");
+@import url("couleurs.css");
+@import url("fonts.css");
+
+body {
+    background-image: url("../assets/images/3069841.jpg");
+    background-size: cover;        /* l'image couvre tout l'écran */
+    background-position: center;   /* centrée */
+    background-repeat: no-repeat;  /* pas de répétition */
+    background-attachment: fixed;  /* reste fixe au scroll */
+    min-height: 100vh;             /* le body prend toute la hauteur */
+    margin: 0;
+    color: #d6f6ff;
+}
+p{
+    font-family: textFont;
+    font-size: 25px;
+    color:white;
+}
+
+.conteneur {
+  width: min(1280px, 96%);
+  margin: 0 auto;
+  padding: 50px 20px;
+}
+
+h1 {
+  color: #66e4ff;
+  font-size: 50px;
+  font-family: titleFont;
+  text-align:center;
+}
+
+.conteneur > p,
+#progression {
+  text-align: center;
+}
+
+#questionnaire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.question {
+  width: min(1300px, 100%);
+  margin: 25px auto;
+  padding: 20px;
+  border:none;
+  background:white;
+  font-family: textFont;
+}
+
+
+.question h2 {
+  margin-top: 0;
+  color: #8deaff;
+  font-family: textFont;
+}
+
+.reponses {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: textFont;
+}
+
+/* Adapte tes boutons futuristes au questionnaire */
+.reponses .bouton-futuriste .bouton-violet {
+  padding: 15px 25px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-align: left;
+}
+
+.reponses .bouton-futuriste .bouton-violet :disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.message {
+  min-height: 1.5em;
+  margin-bottom: 0;
+  font-weight: bold;
+}
+
+.succes {
+  color: #8dffc7;
+}
+
+.erreur {
+  color: #ff9999;
+}
+
+#progression {
+  font-weight: bold;
+  color: #66e4ff;
+}
+
+#points-compte {
+  font-weight: bold;
+  color: #8dffc7;
+  text-align: center;
+}
+
+#phrase-finale {
+  margin: 25px 0;
+  padding: 20px;
+  border: 2px solid #66e4ff;
+  background: #102e4c;
+  color: #b8f4ff;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+#recommencer {
+  margin-top: 20px;
+}
+
+/* Sur les petits écrans, les réponses prennent toute la largeur */
+@media (max-width: 600px) {
+  .conteneur {
+    width: 100%;
+    padding: 30px 12px;
+  }
+
+}
+#formulaire-phrase {
+  margin: 25px 0;
+  padding: 20px;
+  border: 2px solid #66e4ff;
+  background: #102e4c;
+}
+
+#formulaire-phrase label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+#reponse-phrase {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 12px;
+  border: 1px solid #66e4ff;
+  background: #0c2038;
+  color: white;
+  font-size: 16px;
+}
+
+/* Fond semi-transparent des questions */
+.question {
+  background: rgba(255, 255, 255, 0.45);
+  color: #111111;
+
+  border: 2px solid rgba(88, 47, 106, 0.7);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+#formulaire-phrase {
+  background: rgba(255, 255, 255, 0.45);
+  color: #111111;
+  border: 2px solid rgba(88, 47, 106, 0.7);
+  border-radius: 16px;
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}

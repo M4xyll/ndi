@@ -1,0 +1,116 @@
+.bouton-bleu {
+  --bouton-texte: #b8f4ff;
+  --bouton-debut: #145786;
+  --bouton-fin: #198db0;
+  --bouton-accent: #66e4ff;
+}
+
+.bouton-rouge {
+  --bouton-texte: #ffe2e2;
+  --bouton-debut: #861414;
+  --bouton-fin: #d04444;
+  --bouton-accent: #ff9999;
+}
+
+.bouton-vert {
+  --bouton-texte: #d6ffe8;
+  --bouton-debut: #146b49;
+  --bouton-fin: #20a676;
+  --bouton-accent: #8dffc7;
+}
+/* Violet néon */
+.bouton-violet {
+  --bouton-texte: #f2ddff;
+  --bouton-debut: #54217e;
+  --bouton-fin: #984ac4;
+  --bouton-accent: #e4a3ff;
+}
+
+/* Rose cyberpunk */
+.bouton-rose {
+  --bouton-texte: #ffe0f4;
+  --bouton-debut: #861b60;
+  --bouton-fin: #d33f9a;
+  --bouton-accent: #ff9cdb;
+}
+
+/* Orange énergétique */
+.bouton-orange {
+  --bouton-texte: #fff0d6;
+  --bouton-debut: #87400d;
+  --bouton-fin: #c76b20;
+  --bouton-accent: #ffc078;
+}
+
+/* Jaune doré */
+.bouton-or {
+  --bouton-texte: #fff6cf;
+  --bouton-debut: #76550e;
+  --bouton-fin: #aa7f1a;
+  --bouton-accent: #ffe281;
+}
+
+/* Turquoise */
+.bouton-turquoise {
+  --bouton-texte: #d6fffa;
+  --bouton-debut: #12645f;
+  --bouton-fin: #1b9a91;
+  --bouton-accent: #87fff1;
+}
+
+/* Indigo spatial */
+.bouton-indigo {
+  --bouton-texte: #e1e6ff;
+  --bouton-debut: #272768;
+  --bouton-fin: #4a56a9;
+  --bouton-accent: #a7b6ff;
+}
+
+/* Rouge lave */
+.bouton-lave {
+  --bouton-texte: #ffe5d9;
+  --bouton-debut: #79251b;
+  --bouton-fin: #bb4728;
+  --bouton-accent: #ffad83;
+}
+
+/* Vert acide */
+.bouton-acide {
+  --bouton-texte: #f0ffd9;
+  --bouton-debut: #42651b;
+  --bouton-fin: #6b9425;
+  --bouton-accent: #caff84;
+}
+
+/* Argent métallique */
+.bouton-argent {
+  --bouton-texte: #f2f8ff;
+  --bouton-debut: #3b5064;
+  --bouton-fin: #687f92;
+  --bouton-accent: #cbe8ff;
+}
+
+/* Blanc glacé */
+.bouton-glace {
+  --bouton-texte: #f0ffff;
+  --bouton-debut: #32677a;
+  --bouton-fin: #5798a8;
+  --bouton-accent: #d0fbff;
+}
+
+/* Pourpre sombre */
+.bouton-pourpre {
+  --bouton-texte: #ffe1ec;
+  --bouton-debut: #591d3c;
+  --bouton-fin: #95335f;
+  --bouton-accent: #ff9dc3;
+}
+
+/* Bleu nuit */
+.bouton-nuit {
+  --bouton-texte: #dceaff;
+  --bouton-debut: #172a50;
+  --bouton-fin: #304d83;
+  --bouton-accent: #89baff;
+}
+

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon compte — Musée</title>
+  <link rel="stylesheet" href="./styles/inscription.css">
+  <link rel="stylesheet" href="./styles/topbar.css">
+  <script src="./scripts/account.js" defer></script>
+  <script src="./scripts/clippy.js" defer></script>
+  <script src="./scripts/nav-auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-topbar" aria-label="Navigation principale">
+    <a class="topbar-brand" href="./index.html">Musée du futur</a>
+    <div class="topbar-links"><a href="./index.html">Accueil</a><a href="../LG/v1/index.html">La carte</a><a href="./shop.html">Boutique</a><a href="./questionnaire.html">Questionnaire</a><a href="./buttonpage.html">Jeu des boutons</a><a href="./compte.html" data-auth-link aria-current="page">Mon compte</a></div>
+  </nav>
+  <main class="auth-wrapper account-wrapper" hidden>
+    <section class="auth-card">
+      <div class="auth-statusline"><span>MUSÉE // PROFIL</span><span>SESSION ACTIVE</span></div>
+      <header class="auth-header">
+        <a class="back-link" href="./index.html">← Retour au musée</a>
+        <p class="auth-kicker">Dossier du visiteur</p>
+        <h1>Mon compte</h1>
+        <p>Bienvenue, <strong data-account-username></strong>. Voici les données liées à votre badge.</p>
+      </header>
+
+      <dl class="account-details">
+        <div><dt>Nom d’utilisateur</dt><dd data-account-username></dd></div>
+        <div><dt>Adresse e-mail</dt><dd data-account-email></dd></div>
+        <div><dt>Points gagnés</dt><dd><strong data-account-points>0</strong> points</dd></div>
+        <div><dt>Membre depuis</dt><dd data-account-created></dd></div>
+      </dl>
+
+      <section class="account-section">
+        <h2>Changer le mot de passe</h2>
+        <form class="auth-form" id="password-form">
+          <div class="input-group">
+            <label for="current-password">Mot de passe actuel</label>
+            <input id="current-password" name="currentPassword" type="password" maxlength="128" autocomplete="current-password" required>
+          </div>
+          <div class="input-group">
+            <label for="new-password">Nouveau mot de passe</label>
+            <input id="new-password" name="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <small>12 caractères minimum.</small>
+          </div>
+          <div class="input-group">
+            <label for="new-password-confirmation">Confirmer le nouveau mot de passe</label>
+            <input id="new-password-confirmation" name="confirmation" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+          </div>
+          <p class="form-message" role="status" aria-live="polite"></p>
+          <button class="btn-primary" type="submit">Modifier le mot de passe</button>
+        </form>
+      </section>
+
+      <div class="account-actions">
+        <button class="btn-secondary" id="logout" type="button">Se déconnecter</button>
+      </div>
+
+      <section class="account-section danger-zone">
+        <h2>Supprimer mon compte</h2>
+        <p>Cette action supprime définitivement vos données.</p>
+        <form class="auth-form" id="delete-form">
+          <div class="input-group">
+            <label for="delete-password">Confirmez avec votre mot de passe</label>
+            <input id="delete-password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+          </div>
+          <p class="form-message" role="status" aria-live="polite"></p>
+          <button class="btn-danger" type="submit">Supprimer définitivement mon compte</button>
+        </form>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

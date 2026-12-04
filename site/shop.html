@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boutique "sportive" du musée</title>
+  <link rel="stylesheet" href="./styles/shop.css">
+  <script src="./scripts/shop.js" defer></script>
+</head>
+<body>
+  <header class="shop-hero">
+    <nav aria-label="Navigation de la boutique">
+      <a href="./index.html">← Musée</a>
+      <span>BOUTIQUE // 2046</span>
+    </nav>
+    <div class="hero-copy">
+      <p class="eyebrow">Choisir · entretenir · transmettre</p>
+      <h1><span>Des objets pensés</span><span>pour durer</span></h1>
+      <p>Du quotidien au terrain, chaque fiche s’adapte à ce qu’il faut vraiment savoir avant de choisir.</p>
+    </div>
+    <aside class="accessibility" aria-label="Réglages d’accessibilité">
+      <strong>Confort de lecture</strong>
+      <button type="button" id="clean-mode" aria-pressed="false">Lecture épurée</button>
+      <button type="button" id="font-size" aria-pressed="false">Texte agrandi</button>
+    </aside>
+  </header>
+
+  <main>
+    <section class="catalogue-heading" aria-labelledby="catalogue-title">
+      <div><p class="eyebrow">Collection complète</p><h2 id="catalogue-title">Quatre produits, quatre usages</h2></div>
+      <p>Les produits d’origine sont tous conservés. Les informations techniques se développent selon leur complexité.</p>
+    </section>
+
+    <div class="collection">
+      <article class="product product--book" aria-labelledby="book-title">
+        <div class="product-media product-media--book"><img src="./assets/shop/book.png" alt="Livre bleu ouvert avec des symboles de programmation" width="800" height="520"><span class="product-type">Livre</span></div>
+        <div class="product-content">
+          <button class="product-close" type="button" hidden>← Tous les produits</button>
+          <div class="product-title"><div><p class="product-code">Livre d’apprentissage</p><h2 id="book-title">Déchackton : apprends à coder</h2></div><button class="product-open" type="button">Voir la fiche</button></div>
+          <p class="lead">Apprends à coder comme un vrai pro.</p>
+          <div class="skills" aria-label="Compétences du produit">
+            <div class="skill"><span>Informatique</span><div class="skill-track" role="progressbar" aria-label="Informatique" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span style="--value:100%"></span></div><strong>100</strong></div>
+            <div class="skill"><span>Culture</span><div class="skill-track" role="progressbar" aria-label="Culture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><span style="--value:80%"></span></div><strong>80</strong></div>
+            <div class="skill"><span>Durabilité</span><div class="skill-track" role="progressbar" aria-label="Durabilité" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85"><span style="--value:85%"></span></div><strong>85</strong></div>
+          </div>
+          <details><summary>Conseils et Seconde Vie</summary><div class="detail-grid"><div><h3>Accessoire recommandé</h3><p>Couvre-livre pour le protéger lors des déplacements.</p></div><div class="second-life"><h3>Seconde Vie</h3><p>Une fois le savoir acquis, donnez-le à une association ou à un proche.</p></div></div><blockquote>« C'est trop bien, j'ai impressionné ma petite amie. » — Timothée</blockquote></details>
+          <section class="full-specs" aria-label="Détails complets du livre">
+            <div class="spec-panel spec-panel--wide"><p class="product-code">Contenu du livre</p><h3>Programme d’apprentissage</h3><p>Douze missions progressives font construire un mini-musée numérique : variables, conditions, boucles, fonctions, DOM et accessibilité. Chaque chapitre se termine par un exercice puis un corrigé commenté.</p><div class="feature-list"><span>Douze missions</span><span>Cent quatre-vingt-quatre pages</span><span>Trente-deux exercices</span><span>Niveau débutant</span></div></div>
+            <div class="spec-panel"><h3>Fabrication</h3><dl><div><dt>Papier</dt><dd>Recyclé, 90 g/m²</dd></div><div><dt>Reliure</dt><dd>Cousue, ouverture à plat</dd></div><div><dt>Encres</dt><dd>Végétales, faible migration</dd></div><div><dt>Format</dt><dd>17 × 24 cm</dd></div></dl></div>
+            <div class="spec-panel"><h3>Expérience d’apprentissage</h3><p>Des repères colorés distinguent théorie, expérimentation et points de vigilance. Les exemples fonctionnent dans un simple navigateur, sans installation obligatoire.</p><p class="impact-note">Indice de transmission : conçu pour être annoté, prêté puis donné.</p></div>
+          </section>
+        </div>
+      </article>
+
+      <article class="product product--simple" aria-labelledby="socks-title">
+        <div class="product-media"><img src="./assets/shop/sock.png" alt="Paire de chaussettes techniques bleues décorées de petits poissons" width="800" height="520"><span class="product-type">Vêtement</span></div>
+        <div class="product-content">
+          <button class="product-close" type="button" hidden>← Tous les produits</button>
+          <div class="product-title"><div><p class="product-code">Chaussettes du quotidien</p><h2 id="socks-title">Chaussette Decathon</h2></div><button class="product-open" type="button">Voir la fiche</button></div>
+          <p class="lead">Des chaussettes avec des petits thons dessus. Sensibilisent les chaussures à la surpêche.</p>
+          <fieldset class="choice-row"><legend>Choisir le lot</legend><label><input type="radio" name="lot" checked> 1 paire</label><label><input type="radio" name="lot"> Lot de 3</label></fieldset>
+          <form class="size-guide" id="sock-size"><label for="foot-length">Longueur du pied en cm</label><div><input id="foot-length" type="number" min="15" max="27" step="0.5" required placeholder="Ex. 19,5"><button type="submit">Trouver ma taille</button></div><output aria-live="polite">Tailles disponibles : 26–31 et 35–41</output></form>
+          <details><summary>Résistance, accessoires et Seconde Vie</summary><div class="detail-grid"><div><h3>Résistance</h3><p>Durabilité 67/100 · zones d’appui renforcées.</p><h3>Accessoire recommandé</h3><p>Des chaussures Decathon.</p></div><div class="second-life"><h3>Seconde Vie</h3><p>Quand les trous deviennent irréparables, transformez-les en créations artistiques.</p></div></div><blockquote>« Depuis 2026 que je les porte. » — Chloé</blockquote></details>
+          <section class="full-specs" aria-label="Détails complets des chaussettes">
+            <div class="spec-panel spec-panel--wide"><p class="product-code">Conception</p><h3>Zones de ventilation et de renfort</h3><p>Les zones décorées de poissons correspondent aux mailles ventilées. Le talon et la pointe utilisent un tricot plus dense pour mieux résister aux frottements.</p><div class="feature-list"><span>Une ou trois paires</span><span>Tige mi-haute</span><span>Couture plate</span><span>Séchage rapide</span></div></div>
+            <div class="spec-panel"><h3>Composition</h3><dl><div><dt>Polyester recyclé</dt><dd>62 %</dd></div><div><dt>Coton</dt><dd>30 %</dd></div><div><dt>Polyamide</dt><dd>6 %</dd></div><div><dt>Élasthanne</dt><dd>2 %</dd></div></dl></div>
+            <div class="spec-panel"><h3>Test de résistance</h3><p>Le prototype supporte 18 000 cycles d’abrasion sur les zones talon-pointe. Lavage conseillé à 30 °C, sur l’envers, sans sèche-linge.</p><p class="impact-note">Réparabilité textile : tutoriel de reprisage fourni en atelier.</p></div>
+          </section>
+        </div>
+      </article>
+
+      <article class="product product--technical" aria-labelledby="bike-title">
+        <div class="product-media product-media--wide"><img src="./assets/shop/velo.png" alt="Vélo gravel bleu et violet sur un terrain vallonné futuriste" width="1000" height="560"><span class="product-type">Sport · Gravel</span><span class="terrain-label">Route 45% · Sentier 55%</span></div>
+        <div class="product-content">
+          <button class="product-close" type="button" hidden>← Tous les produits</button>
+          <div class="product-title"><div><p class="product-code">Vélo gravel · Service atelier</p><h2 id="bike-title">Vélo Décadent</h2></div><button class="product-open" type="button">Voir la fiche</button></div>
+          <p class="lead">Parfait pour faire du VTT ou s'essayer à la vitesse.</p>
+          <div class="bike-specs" aria-label="Caractéristiques techniques"><div><span>Géométrie</span><strong>Gravel endurance</strong><small>Position stable, longues sorties</small></div><div><span>Transmission</span><strong>1 × 11 vitesses</strong><small>Simple sur terrain mixte</small></div><div><span>Freinage</span><strong>Disques hydrauliques</strong><small>Contrôle par tous les temps</small></div><div><span>Durabilité</span><strong>90 / 100</strong><small>Pièces remplaçables</small></div></div>
+          <div class="technical-actions"><form class="size-guide" id="bike-size"><label for="rider-height">Votre taille en cm</label><div><input id="rider-height" type="number" min="145" max="205" required placeholder="Ex. 174"><button type="submit">Calculer</button></div><output aria-live="polite">Cadre disponible du XS au XL</output></form><div class="workshop"><span class="availability-dot"></span><div><strong>Atelier disponible</strong><p>Montage, réglage et diagnostic réparabilité.</p></div></div></div>
+          <details><summary>Accessoires, entretien et Seconde Vie</summary><div class="detail-grid"><div><h3>Accessoires contextuels</h3><p>Casque, éclairage avant/arrière, sacoche de cadre et kit anti-crevaison.</p></div><div class="second-life"><h3>Seconde Vie</h3><p>Réparez-le en atelier, choisissez des pièces détachées ou faites-le reprendre.</p></div></div><blockquote>« J'ai perdu 3 kg en quelques jours. » — Inès</blockquote></details>
+          <section class="full-specs" aria-label="Détails complets du vélo">
+            <div class="spec-panel spec-panel--wide"><p class="product-code">Usage recommandé</p><h3>Route et chemins roulants</h3><p>Le tube supérieur allongé stabilise la direction sur les chemins. Les bases courtes facilitent les relances en ville et la douille haute limite la fatigue pendant les sorties longues.</p><div class="feature-list"><span>Cadre aluminium 6061</span><span>Fourche carbone</span><span>Pneus 700 × 45</span><span>11,2 kg en taille M</span></div></div>
+            <div class="spec-panel spec-panel--wide"><h3>Géométrie par taille</h3><div class="spec-table" role="table" aria-label="Géométrie du vélo"><div role="row"><b>Taille</b><b>XS</b><b>S</b><b>M</b><b>L</b><b>XL</b></div><div role="row"><span>Utilisateur</span><span>145–157</span><span>158–167</span><span>168–177</span><span>178–187</span><span>188–205 cm</span></div><div role="row"><span>Reach</span><span>366</span><span>375</span><span>384</span><span>395</span><span>406 mm</span></div><div role="row"><span>Stack</span><span>548</span><span>567</span><span>586</span><span>605</span><span>624 mm</span></div></div></div>
+            <div class="spec-panel"><h3>Composants</h3><dl><div><dt>Transmission</dt><dd>Mono-plateau 40 dents</dd></div><div><dt>Cassette</dt><dd>11–42, 11 vitesses</dd></div><div><dt>Freins</dt><dd>Hydrauliques, disques 160 mm</dd></div><div><dt>Fixations</dt><dd>Garde-boue, porte-bagage, 3 bidons</dd></div></dl></div>
+            <div class="spec-panel"><h3>Plan atelier</h3><p>Contrôle gratuit après 3 mois : tension des rayons, indexation et couple de serrage. Les roulements, patins, disques et câbles restent remplaçables séparément.</p><p class="impact-note">Disponibilité des pièces annoncée pendant 10 ans.</p></div>
+          </section>
+        </div>
+      </article>
+
+      <article class="product product--kit" aria-labelledby="kit-title">
+        <div class="product-media"><img src="./assets/shop/lot.png" alt="Lot de quatre objets d’écriture rangés dans une trousse futuriste" width="800" height="520"><span class="product-type">Lot de 4</span></div>
+        <div class="product-content">
+          <button class="product-close" type="button" hidden>← Tous les produits</button>
+          <div class="product-title"><div><p class="product-code">Lot de papeterie</p><h2 id="kit-title">Dé<span class="font-safe">4</span>lot</h2></div><button class="product-open" type="button">Voir la fiche</button></div>
+          <p class="lead">Un lot de 4 objets, typiques des musées.</p>
+          <div class="skills" aria-label="Compétences du produit">
+            <div class="skill"><span>Informatique</span><div class="skill-track" role="progressbar" aria-label="Informatique" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><span style="--value:10%"></span></div><strong>10</strong></div>
+            <div class="skill"><span>Culture</span><div class="skill-track" role="progressbar" aria-label="Culture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><span style="--value:80%"></span></div><strong>80</strong></div>
+            <div class="skill"><span>Durabilité</span><div class="skill-track" role="progressbar" aria-label="Durabilité" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><span style="--value:60%"></span></div><strong>60</strong></div>
+          </div>
+          <details><summary>Contenu et fin de vie</summary><div class="detail-grid"><div><h3>Format</h3><p>Tout rentre dans une trousse. Une trousse est recommandée.</p></div><div class="second-life"><h3>Seconde Vie</h3><p>Ces objets sont consommables : triez leurs composants dès qu’ils sont terminés.</p></div></div><blockquote>« Dans l'ère du numérique, je me suis tout de même remis à l'écriture. » — Alex</blockquote></details>
+          <section class="full-specs" aria-label="Détails complets du lot">
+            <div class="spec-panel spec-panel--wide"><p class="product-code">Contenu du lot</p><h3>Quatre outils d’écriture</h3><p>Chaque objet possède un repère tactile différent pour être identifié rapidement au fond d’une trousse.</p><div class="feature-list"><span>Crayon graphite HB</span><span>Stylo encre bleue</span><span>Surligneur pastel</span><span>Porte-mine 0,7 mm</span></div></div>
+            <div class="spec-panel"><h3>Dimensions</h3><dl><div><dt>Longueur maximale</dt><dd>15,2 cm</dd></div><div><dt>Poids du lot</dt><dd>54 g</dd></div><div><dt>Trousse minimale</dt><dd>18 × 6 cm</dd></div><div><dt>Prise en main</dt><dd>Triangulaire et ronde</dd></div></dl></div>
+            <div class="spec-panel"><h3>Fin de parcours</h3><p>Les corps se démontent sans outil pour séparer métal et plastique. Le porte-mine et le stylo sont rechargeables ; le crayon et le surligneur rejoignent la collecte dédiée.</p><p class="impact-note">Emballage réduit à une bande de papier recyclé.</p></div>
+          </section>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer><a href="./index.html">Retour au musée</a><p>Produits fictifs · Défi interface sportive et durable</p></footer>
+</body>
+</html>

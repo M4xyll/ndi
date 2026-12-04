@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Document</title>
+</head>
+<body>
+<style>
+  #o7-salle[hidden], #o7-interagir[hidden] { display: none !important; }
+  #o7-salle { position: fixed; inset: 0; background: #100b10; }
+  #o7-vue { width: 100%; height: 100%; }
+  #o7-vue canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  #o7-hud {
+    position: absolute; top: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  #o7-hud span, #o7-aide {
+    padding: 8px 13px; border: 1px solid #c69a5a80; border-radius: 9px;
+    background: #140c14e0; color: #ffe2af; font: 600 14px system-ui, sans-serif;
+  }
+  #o7-aide {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 90%; text-align: center; pointer-events: none;
+  }
+  #o7-interagir {
+    position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 90%;
+    background: #ffe0a2; color: #21140b; border-color: #b9853f; font-weight: 750;
+  }
+  #o7-reticule {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #fff3d4; opacity: .7; pointer-events: none;
+  }
+  #o7-mobile { display: none; }
+  @media (pointer: coarse) {
+    #o7-aide { display: none; }
+    #o7-mobile {
+      position: absolute; bottom: 18px; left: 16px; display: grid;
+      grid-template-columns: repeat(3, 42px); gap: 5px;
+      touch-action: none; user-select: none;
+    }
+    #o7-mobile button { padding: 8px 0; }
+    #o7-mobile button:first-child { grid-column: 2; }
+    #o7-mobile button:nth-child(2) { grid-column: 1; }
+    #o7-interagir { bottom: 120px; }
+  }
+
+  body.o7-3d:not(.o7-partie) > main { display: none; }
+  body.o7-3d > main > nav,
+  body.o7-3d > main > .hero,
+  body.o7-3d > main > footer { display: none; }
+  body.o7-3d.o7-partie > main {
+    position: fixed; z-index: 3; inset: 6vh 0 auto; margin: auto;
+    max-height: 88vh; overflow: auto; overscroll-behavior: contain;
+    padding: 18px; border: 1px solid #d5ab73; border-radius: 18px;
+    background: #0c0b16; box-shadow: 0 0 0 100vmax #08050ac9;
+  }
+  body.o7-3d.o7-partie > #o7-salle #o7-hud,
+  body.o7-3d.o7-partie > #o7-salle #o7-aide,
+  body.o7-3d.o7-partie > #o7-salle #o7-mobile,
+  body.o7-3d.o7-partie > #o7-salle #o7-reticule { visibility: hidden; }
+</style>
+
+<section id="o7-salle" aria-label="Salle du casino en 3D" hidden>
+  <div id="o7-vue" tabindex="0" aria-label="Vue du casino"></div>
+  <div id="o7-hud">
+    <span>ORBITE 7 · SALLE PRINCIPALE</span>
+    <span id="o7-solde">100 crédits</span>
+  </div>
+  <div id="o7-reticule" aria-hidden="true"></div>
+  <button id="o7-interagir" type="button" hidden></button>
+  <div id="o7-aide">ZQSD / WASD : marcher · Clic : activer la souris · E : jouer</div>
+  <div id="o7-mobile" aria-label="Déplacements">
+    <button type="button" data-dir="w" aria-label="Avancer">▲</button>
+    <button type="button" data-dir="a" aria-label="Aller à gauche">◀</button>
+    <button type="button" data-dir="s" aria-label="Reculer">▼</button>
+    <button type="button" data-dir="d" aria-label="Aller à droite">▶</button>
+  </div>
+</section>
+
+<script type="module">
+const vue = document.getElementById("o7-vue");
+const salle = document.getElementById("o7-salle");
+const interaction = document.getElementById("o7-interagir");
+const interfaceJeux = document.querySelector("body > main");
+
+try {
+  const T = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+  demarrer(T);
+} catch (erreur) {
+  document.body.classList.remove("o7-3d", "o7-partie");
+  salle.hidden = true;
+  const note = document.createElement("p");
+  note.textContent = "La salle 3D n’a pas pu se charger. Tu peux toujours jouer ci-dessous.";
+  interfaceJeux.prepend(note);
+  console.warn("ORBITE 7 — salle 3D indisponible :", erreur);
+}
+
+function demarrer(T) {
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  vue.append(renderer.domElement);
+
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x160e16);
+  scene.fog = new T.Fog(0x160e16, 20, 42);
+  const camera = new T.PerspectiveCamera(67, 1, .06, 55);
+  camera.rotation.order = "YXZ";
+  camera.position.set(0, 1.67, 8);
+
+  const mat = (color, options = {}) =>
+    new T.MeshStandardMaterial({ color, roughness: .78, ...options });
+  const bois = mat(0x412119);
+  const boisClair = mat(0x663527);
+  const or = mat(0xcc9b52, { metalness: .5, roughness: .34 });
+  const noir = mat(0x191925);
+  const cuir = mat(0x491528, { roughness: .5 });
+  const feutre = mat(0x125441);
+  const feutreBleu = mat(0x183f59);
+  const feutreRouge = mat(0x651e35);
+  const plafond = mat(0x30202c);
+  const ivoire = mat(0xe9dcc3);
+  const lumiere = color => new T.MeshBasicMaterial({ color });
+
+  function poser(geo, materiau, x, y, z) {
+    const mesh = new T.Mesh(geo, materiau);
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function boite(x, y, z, l, h, p, m) {
+    return poser(new T.BoxGeometry(l, h, p), m, x, y, z);
+  }
+
+  function disque(x, y, z, rx, rz, h, m, segments = 48) {
+    const obj = poser(new T.CylinderGeometry(1, 1, h, segments), m, x, y, z);
+    obj.scale.set(rx, 1, rz);
+    return obj;
+  }
+
+  function toile(w, h, dessiner) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    dessiner(canvas.getContext("2d"));
+    const texture = new T.CanvasTexture(canvas);
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  }
+
+  // Moquette : motif dessiné dans le navigateur, sans fichier image.
+  const tapis = toile(256, 256, ctx => {
+    ctx.fillStyle = "#43192e";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 3) {
+      for (let x = 0; x < 256; x += 3) {
+        ctx.fillStyle = (x * 7 + y * 13) % 17 < 8 ? "#ffffff0b" : "#00000012";
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+    for (const [x, y] of [[64, 64], [192, 192], [64, 192], [192, 64]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = "#ad734d";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-25, -25, 50, 50);
+      ctx.strokeStyle = "#783954";
+      ctx.strokeRect(-32, -32, 64, 64);
+      ctx.fillStyle = "#ba8562";
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    }
+  });
+  tapis.wrapS = tapis.wrapT = T.RepeatWrapping;
+  tapis.repeat.set(10, 8);
+
+  boite(0, -.12, 0, 26, .24, 22, mat(0xffffff, { map: tapis }));
+  boite(0, 4.62, 0, 26, .18, 22, plafond);
+
+  // Murs lambrissés et corniches dorées.
+  for (const z of [-11, 11]) {
+    boite(0, 2.25, z, 26, 4.5, .25, bois);
+    for (let x = -12; x <= 12; x += 2) {
+      boite(x, 2.1, z * .985, 1.78, 3.78, .1, boisClair);
+      boite(x, 2.1, z * .977, .035, 3.4, .035, or);
+    }
+    boite(0, .28, z * .98, 26, .3, .11, noir);
+    boite(0, 4.14, z * .98, 26, .07, .13, or);
+  }
+  for (const x of [-13, 13]) {
+    boite(x, 2.25, 0, .25, 4.5, 22, bois);
+    for (let z = -10; z <= 10; z += 2) {
+      boite(x * .985, 2.1, z, .1, 3.78, 1.78, boisClair);
+      boite(x * .977, 2.1, z, .035, 3.4, .035, or);
+    }
+    boite(x * .98, .28, 0, .11, .3, 22, noir);
+    boite(x * .98, 4.14, 0, .13, .07, 22, or);
+  }
+
+  scene.add(new T.HemisphereLight(0xffe6d5, 0x65384e, 1.65));
+  const lueur = lumiere(0xffdca0);
+  for (const x of [-8, 0, 8]) {
+    for (const z of [-6.5, 3.5]) {
+      disque(x, 4.27, z, .78, .78, .17, or);
+      disque(x, 4.16, z, .66, .66, .07, lueur);
+      const lampe = new T.PointLight(0xffcd94, 58, 13, 2);
+      lampe.position.set(x, 3.98, z);
+      scene.add(lampe);
+    }
+  }
+
+  function panneau(x, y, z, largeur, titre, sousTitre, accent) {
+    const texture = toile(512, 160, ctx => {
+      ctx.fillStyle = "#100d19";
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(6, 6, 500, 148);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffebca";
+      ctx.font = "bold 49px Georgia";
+      ctx.fillText(titre, 256, 72, 462);
+      ctx.fillStyle = accent;
+      ctx.font = "bold 20px system-ui";
+      ctx.fillText(sousTitre, 256, 117, 460);
+    });
+    boite(x, y, z - .05, largeur + .1, largeur * .3125 + .1, .1, or);
+    poser(new T.PlaneGeometry(largeur, largeur * .3125),
+      new T.MeshBasicMaterial({ map: texture }), x, y, z + .01);
+  }
+
+  panneau(0, 3.67, -10.69, 4.6, "ORBITE 7", "STATION SATURNE  ·  2189", "#ffbe75");
+
+  const obstacles = [];
+  const postes = [];
+  function bloquer(x, z, rx, rz) {
+    obstacles.push({ x, z, rx, rz });
+  }
+
+  function poste(id, nom, x, z, distance = 1.5) {
+    postes.push({ id, nom, x, z: z + distance });
+  }
+
+  function chaise(x, z) {
+    disque(x, .12, z, .29, .29, .12, noir);
+    disque(x, .34, z, .07, .07, .48, or);
+    disque(x, .62, z, .29, .27, .14, cuir);
+    boite(x, .85, z + .24, .45, .35, .1, cuir);
+    bloquer(x, z, .25, .25);
+  }
+
+  function table(x, z, tissu) {
+    disque(x, .15, z, 1.6, .76, .25, noir);
+    disque(x, .56, z, 1.39, .59, .82, bois);
+    disque(x, .99, z, 1.83, .91, .21, cuir);
+    disque(x, 1.10, z, 1.73, .82, .045, or);
+    disque(x, 1.135, z, 1.67, .77, .035, tissu);
+    bloquer(x, z, 1.76, .87);
+    chaise(x - 1.05, z + 1.33);
+    chaise(x + 1.05, z + 1.33);
+  }
+
+  function carte(x, z, angle) {
+    const objet = boite(x, 1.162, z, .17, .013, .24, ivoire);
+    objet.rotation.y = angle;
+    const motif = boite(x, 1.171, z, .06, .005, .07, feutreRouge);
+    motif.rotation.y = angle;
+  }
+
+  // Roulette, blackjack et poker.
+  table(-6.3, -4.8, feutre);
+  panneau(-6.3, 2.62, -5.28, 2.9, "ROULETTE", "TABLE EUROPÉENNE", "#ffbe75");
+  disque(-7.1, 1.23, -4.8, .54, .54, .15, or);
+  for (let i = 0; i < 18; i++) {
+    const angle = i * Math.PI / 9;
+    const caseRoue = boite(-7.1 + Math.cos(angle) * .39, 1.315,
+      -4.8 + Math.sin(angle) * .39, .19, .023, .11,
+      i === 0 ? feutre : i % 2 ? feutreRouge : noir);
+    caseRoue.rotation.y = -angle;
+  }
+  disque(-7.1, 1.34, -4.8, .21, .21, .08, boisClair);
+  disque(-7.1, 1.42, -4.8, .045, .045, .1, or);
+  for (let i = 0; i < 4; i++) {
+    boite(-6.13 + i * .26, 1.157, -4.8, .22, .009, .42,
+      i % 2 ? noir : feutreRouge);
+  }
+  poste("roulette", "Roulette", -6.3, -4.8);
+
+  for (const jeu of [
+    { id: "bj", nom: "Blackjack", titre: "BLACKJACK", sous: "SALON HOLOGRAPHIQUE",
+      x: 6.3, z: -4.8, tissu: feutreBleu, accent: "#79dfff" },
+    { id: "poker", nom: "Poker", titre: "POKER", sous: "DUEL ORBITAL",
+      x: 6.3, z: 2.9, tissu: feutreRouge, accent: "#ff9ab9" }
+  ]) {
+    table(jeu.x, jeu.z, jeu.tissu);
+    panneau(jeu.x, 2.62, jeu.z - .48, 2.9, jeu.titre, jeu.sous, jeu.accent);
+    for (let i = 0; i < (jeu.id === "poker" ? 5 : 2); i++) {
+      carte(jeu.x + (i - 1) * .24, jeu.z, i * .06);
+    }
+    for (let i = 0; i < 5; i++) {
+      disque(jeu.x + .7, 1.17 + i * .024, jeu.z + .29, .075, .075, .022,
+        i % 2 ? ivoire : jeu.tissu, 20);
+    }
+    poste(jeu.id, jeu.nom, jeu.x, jeu.z);
+  }
+
+  // Trois machines utilisables, avec un solde partagé.
+  panneau(-7.2, 3.18, 2.1, 3.7, "SIGNAL SPATIAL", "MACHINES À SOUS", "#81dcff");
+  for (let i = 0; i < 3; i++) {
+    const x = -8.7 + i * 1.5, z = 2.6;
+    const accent = ["#6adbf9", "#e884ff", "#ffbc70"][i];
+    const neon = lumiere(accent);
+    boite(x, 1.13, z, 1.15, 2.26, .73, noir);
+    boite(x, 1.02, z + .40, 1.15, .16, .40, boisClair);
+    for (const cote of [-1, 1]) {
+      boite(x + cote * .53, 1.39, z + .375, .035, 1.46, .025, neon);
+    }
+    panneau(x, 1.70, z + .38, .91, ["7 · 7 · 7", "★ · 7 · ★", "7 · ★ · 7"][i],
+      "SIGNAL " + (i + 1), accent);
+    boite(x + .30, 1.112, z + .52, .2, .035, .12, neon);
+    bloquer(x, z, .58, .54);
+    poste("slots", "Machine à sous " + (i + 1), x, z, 1.18);
+  }
+
+  // Résonance : les anneaux tournent au-dessus du pupitre.
+  disque(0, .48, -7, 1.02, .7, .96, noir);
+  disque(0, .98, -7, 1.12, .76, .1, or);
+  panneau(0, .68, -6.25, 1.65, "RÉSONANCE", "JEU SIGNATURE", "#75f3ff");
+  const anneaux = [];
+  for (let i = 0; i < 3; i++) {
+    anneaux.push(poser(new T.TorusGeometry(.36 + i * .14, .025, 12, 64),
+      lumiere([0x84f7ff, 0xffc382, 0xd88fff][i]), 0, 1.92, -7));
+  }
+  bloquer(0, -7, 1.12, .76);
+  poste("reso", "Résonance", 0, -7, 1.49);
+
+  // Les jeux d’origine restent dans la page : aucune partie n’est recréée.
+  const retour = document.createElement("button");
+  retour.type = "button";
+  retour.textContent = "← Retour dans la salle";
+  interfaceJeux.querySelector(".barre").append(retour);
+  const soldeJeux = document.getElementById("solde");
+  const soldeSalle = document.getElementById("o7-solde");
+  const actualiserSolde = () => soldeSalle.textContent = soldeJeux.textContent + " crédits";
+  new MutationObserver(actualiserSolde).observe(soldeJeux, {
+    childList: true, subtree: true, characterData: true
+  });
+  actualiserSolde();
+
+  const touches = new Set();
+  const enJeu = () => document.body.classList.contains("o7-partie");
+  let proche = null;
+  let yaw = 0, pitch = 0;
+
+  function ouvrir() {
+    if (!proche || enJeu()) return;
+    const onglet = interfaceJeux.querySelector(`nav button[data-jeu="${proche.id}"]`);
+    if (!onglet) return;
+    touches.clear();
+    if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+    onglet.click();
+    interaction.hidden = true;
+    document.body.classList.add("o7-partie");
+    retour.focus();
+  }
+
+  retour.onclick = () => {
+    document.body.classList.remove("o7-partie");
+    vue.focus();
+  };
+  interaction.onclick = ouvrir;
+
+  const commandes = new Set([
+    "w", "z", "a", "q", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"
+  ]);
+  window.addEventListener("keydown", e => {
+    if (enJeu()) {
+      if (e.key === "Escape") retour.click();
+      return;
+    }
+    const touche = e.key.toLowerCase();
+    if (commandes.has(touche)) {
+      e.preventDefault();
+      touches.add(touche);
+    }
+    if (touche === "e" && !e.repeat) ouvrir();
+  });
+  window.addEventListener("keyup", e => touches.delete(e.key.toLowerCase()));
+  window.addEventListener("blur", () => touches.clear());
+
+  const canvas = renderer.domElement;
+  function regarder(dx, dy) {
+    yaw -= dx * .0028;
+    pitch = T.MathUtils.clamp(pitch - dy * .0028, -1.05, 1.05);
+  }
+  document.addEventListener("mousemove", e => {
+    if (!enJeu() && document.pointerLockElement === canvas) {
+      regarder(e.movementX, e.movementY);
+    }
+  });
+
+  // Glisser fonctionne sur écran tactile et sert de repli sans verrouillage souris.
+  let geste = null;
+  canvas.addEventListener("pointerdown", e => {
+    if (enJeu() || (e.pointerType === "mouse" && e.button !== 0)) return;
+    geste = { id: e.pointerId, x: e.clientX, y: e.clientY, deplace: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (geste?.id !== e.pointerId || document.pointerLockElement === canvas) return;
+    const dx = e.clientX - geste.x, dy = e.clientY - geste.y;
+    if (dx || dy) geste.deplace = true;
+    regarder(dx, dy);
+    geste.x = e.clientX;
+    geste.y = e.clientY;
+  });
+  canvas.addEventListener("pointerup", e => {
+    if (geste?.id !== e.pointerId) return;
+    const clicSouris = !geste.deplace && e.pointerType === "mouse";
+    geste = null;
+    if (clicSouris && !document.pointerLockElement && canvas.requestPointerLock) {
+      try { canvas.requestPointerLock()?.catch(() => {}); } catch {}
+    }
+  });
+  canvas.addEventListener("pointercancel", () => { geste = null; });
+
+  for (const bouton of document.querySelectorAll("#o7-mobile button")) {
+    bouton.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      bouton.setPointerCapture(e.pointerId);
+      touches.add(bouton.dataset.dir);
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      bouton.addEventListener(event, () => touches.delete(bouton.dataset.dir));
+    }
+  }
+
+  function libre(x, z) {
+    const rayon = .24;
+    return Math.abs(x) < 12.55 && Math.abs(z) < 10.55 &&
+      !obstacles.some(o =>
+        Math.abs(x - o.x) < o.rx + rayon && Math.abs(z - o.z) < o.rz + rayon
+      );
+  }
+
+  function redimensionner() {
+    camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+  }
+  window.addEventListener("resize", redimensionner);
+  redimensionner();
+
+  salle.hidden = false;
+  document.body.classList.add("o7-3d");
+
+  let precedent = performance.now();
+  function image(maintenant) {
+    const dt = Math.min((maintenant - precedent) / 1000, .05);
+    precedent = maintenant;
+    if (!enJeu()) {
+      if (touches.has("arrowleft")) yaw += 1.8 * dt;
+      if (touches.has("arrowright")) yaw -= 1.8 * dt;
+
+      const avant = Number(["z", "w", "arrowup"].some(t => touches.has(t))) -
+        Number(["s", "arrowdown"].some(t => touches.has(t)));
+      const droite = Number(touches.has("d")) -
+        Number(["q", "a"].some(t => touches.has(t)));
+      const pas = 3.8 * dt / (Math.hypot(avant, droite) || 1);
+      const dx = (-Math.sin(yaw) * avant + Math.cos(yaw) * droite) * pas;
+      const dz = (-Math.cos(yaw) * avant - Math.sin(yaw) * droite) * pas;
+      const p = camera.position;
+      if (libre(p.x + dx, p.z)) p.x += dx;
+      if (libre(p.x, p.z + dz)) p.z += dz;
+      camera.rotation.set(pitch, yaw, 0);
+
+      proche = null;
+      let distance = 1.25;
+      for (const station of postes) {
+        const d = Math.hypot(p.x - station.x, p.z - station.z);
+        if (d < distance) {
+          proche = station;
+          distance = d;
+        }
+      }
+      interaction.hidden = !proche;
+      if (proche) {
+        const texte = "Jouer : " + proche.nom;
+        if (interaction.textContent !== texte) interaction.textContent = texte;
+      }
+
+      anneaux.forEach((anneau, i) => {
+        anneau.rotation.x = maintenant * .00048 * (i + 1);
+        anneau.rotation.y = maintenant * .00037 * (i + 1) + i;
+      });
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(image);
+  }
+  requestAnimationFrame(image);
+}
+</script>
+
+</body>
+</html>

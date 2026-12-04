@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission réussie</title>
+  <link rel="stylesheet" href="./styles/style.css">
+  <link rel="stylesheet" href="./styles/futurfont.css">
+</head>
+<body class="centre">
+  <main>
+    <section class="hero">
+      <p class="tagline">ANOMALIE IDENTIFIÉE // ACCÈS VALIDÉ</p>
+      <h1>Mission réussie !</h1>
+      <p>Tu as retrouvé l’unique bouton différent parmi tous les leurres.</p>
+      <p id="resultat-points"></p>
+      <a class="bouton-futur1" href="./index.html">Retour au musée</a>
+    </section>
+  </main>
+  <script>
+    const parametres = new URLSearchParams(window.location.search);
+    const resultat = document.getElementById("resultat-points");
+    if (parametres.has("gain")) {
+      const gain = Number(parametres.get("gain"));
+      const total = Number(parametres.get("points"));
+      resultat.textContent = `${gain >= 0 ? "+" : ""}${gain} points · Total du compte : ${total} points`;
+    } else if (parametres.has("termine")) {
+      resultat.textContent = "Cette mission a déjà été validée avec ce compte.";
+    }
+  </script>
+</body>
+</html>

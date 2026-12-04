@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Escape game - Cybersécurité</title>
+
+  <!-- Ton style de bouton futuriste -->
+  <link rel="stylesheet" href="./styles/buttonpage.css">
+
+  <!-- Tes palettes de couleurs -->
+  <link rel="stylesheet" href="./styles/couleurs.css">
+
+  <!-- Le style propre au questionnaire -->
+  <link rel="stylesheet" href="./styles/questionnaire.css">
+  <link rel="stylesheet" href="./styles/topbar.css">
+
+  <!-- defer attend que le HTML soit chargé avant d'exécuter le script -->
+  <script src="./scripts/questionnaire.js" defer></script>
+  <script src="./scripts/nav-auth.js" defer></script>
+</head>
+
+<body>
+  <nav class="site-topbar" aria-label="Navigation principale">
+    <a class="topbar-brand" href="./index.html">Musée du futur</a>
+    <div class="topbar-links"><a href="./index.html">Accueil</a><a href="../LG/v1/index.html">La carte</a><a href="./shop.html">Boutique</a><a href="./questionnaire.html" aria-current="page">Questionnaire</a><a href="./buttonpage.html">Jeu des boutons</a><a href="./connexion.html" data-auth-link>Connexion</a></div>
+  </nav>
+  <main class="conteneur" hidden>
+    <h1>Mission cybersécurité</h1>
+
+    <p>
+      Réponds correctement aux questions pour découvrir les mots
+      de la phrase secrète.
+    </p>
+
+    <!-- JavaScript ajoutera les questions et leurs boutons ici -->
+    <div id="questionnaire"></div>
+
+    <!-- La progression et la phrase apparaîtront ici -->
+    <p id="progression" aria-live="polite"></p>
+    <p id="points-compte" aria-live="polite"></p>
+
+    <form id="formulaire-phrase" hidden>
+      <label for="reponse-phrase">
+        Écris la phrase secrète :
+      </label>
+
+      <input
+        id="reponse-phrase"
+        type="text"
+        placeholder="Ta réponse ici"
+        required
+      >
+
+      <button class="bouton-futuriste bouton-vert" type="submit">
+        Valider
+      </button>
+
+      <p id="resultat-phrase" aria-live="polite"></p>
+    </form>
+
+    <!-- Bouton pour recommencer le questionnaire -->
+    <button
+      id="recommencer"
+      class="bouton-futuriste bouton-rouge"
+      type="button"
+    >
+      Recommencer
+    </button>
+  </main>
+</body>
+</html>

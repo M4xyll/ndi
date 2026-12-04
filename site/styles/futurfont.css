@@ -1,0 +1,81 @@
+@import url("fonts.css");
+
+.bouton-futur1 {
+  /* Couleurs faciles à modifier */
+  --cyan:#F04646;
+  --bleu-fonce:darkred;
+  --lightshade :#F04646;
+  
+
+  position: relative;
+  display: inline-block;
+  padding: 18px 48px;
+  border: 0;
+
+  color: #b8f4ff;
+  background: linear-gradient(110deg, Darkred,Red);
+
+  /* Découpe les coins en diagonale */
+  clip-path: polygon(
+    20px 0,
+    100% 0,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    0 100%,
+    0 20px
+  );
+
+  font-family: textFont, sans-serif;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Fine bordure intérieure */
+.bouton-futur1::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--cyan);
+
+  clip-path: polygon(
+    16px 0,
+    100% 0,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    0 100%,
+    0 16px
+  );
+
+  pointer-events: none;
+}
+
+/* Petit accent lumineux en haut */
+.bouton-futur1::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 35%;
+  height: 5px;
+  background: var(--darkred);
+  box-shadow: 0 0 12px var(--darkred);
+}
+
+.bouton-futur1:hover {
+  color: white;
+  background: linear-gradient(110deg, #660707, #BA0606);
+}
+
+.bouton-futur1:active {
+  background: var(--bleu-fonce);
+}
+
+.bouton-futur1:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -8px;
+}

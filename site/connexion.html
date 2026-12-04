@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Musée</title>
+  <link rel="stylesheet" href="./styles/inscription.css">
+  <link rel="stylesheet" href="./styles/topbar.css">
+  <script src="./scripts/auth.js" defer></script>
+  <script src="./scripts/clippy.js" defer></script>
+  <script src="./scripts/nav-auth.js" defer></script>
+</head>
+<body class="login-page">
+  <nav class="site-topbar" aria-label="Navigation principale">
+    <a class="topbar-brand" href="./index.html">Musée du futur</a>
+    <div class="topbar-links"><a href="./index.html">Accueil</a><a href="../LG/v1/index.html">La carte</a><a href="./shop.html">Boutique</a><a href="./questionnaire.html">Questionnaire</a><a href="./buttonpage.html">Jeu des boutons</a><a href="./connexion.html" data-auth-link aria-current="page">Connexion</a></div>
+  </nav>
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <div class="auth-statusline"><span>MUSÉE // ACCÈS</span><span>PORTAIL VISITEUR</span></div>
+      <header class="auth-header">
+        <a class="back-link" href="./index.html">← Retour au musée</a>
+        <p class="auth-kicker">Identification requise</p>
+        <h1>Connexion</h1>
+        <p>Retrouvez vos missions, votre progression et vos points.</p>
+      </header>
+
+      <form class="auth-form" data-auth-form="login">
+        <div class="input-group">
+          <label for="identifier">Nom d’utilisateur ou e-mail</label>
+          <input id="identifier" name="identifier" type="text" autocomplete="username" required>
+        </div>
+        <div class="input-group">
+          <label for="password">Mot de passe</label>
+          <div class="password-wrapper">
+            <input id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+            <button class="toggle-pw" type="button" data-toggle-password="password">Afficher</button>
+          </div>
+        </div>
+        <p class="form-message" role="status" aria-live="polite"></p>
+        <button class="btn-primary" type="submit">Se connecter</button>
+      </form>
+
+      <p class="auth-footer"><span>Pas encore de badge ?</span> <a href="./inscription.html">Créer un compte</a></p>
+    </section>
+  </main>
+</body>
+</html>

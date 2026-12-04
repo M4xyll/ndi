@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="./styles/buttonpage.css">
+	<link rel="stylesheet" href="./styles/topbar.css">
+		<title>Trouver l’intrus</title>
+</head>
+<body class="button-game game-loading">
+	<nav class="site-topbar" aria-label="Navigation principale">
+	  <a class="topbar-brand" href="./index.html">Musée du futur</a>
+	  <div class="topbar-links"><a href="./index.html">Accueil</a><a href="../LG/v1/index.html">La carte</a><a href="./shop.html">Boutique</a><a href="./questionnaire.html">Questionnaire</a><a href="./buttonpage.html" aria-current="page">Jeu des boutons</a><a href="./connexion.html" data-auth-link>Connexion</a></div>
+	</nav>
+	    <h1>Trouver l’intrus</h1>
+	    <p id="score-partie" aria-live="polite">Connexion au profil…</p>
+    <button class="bouton-futuriste bouton-rose">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-vert">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-indigo">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-orange">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-glace">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-rouge">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-violet">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-or">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-nuit">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-acide">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-lave">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-bleu">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-pourpre">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-turquoise">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-argent">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-rose">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-vert">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-indigo">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-orange">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-glace">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-rouge">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-violet">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-or">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-nuit">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-acide">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-lave">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-bleu">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-pourpre">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-turquoise">C'est pas le bon bouton</button>
+    <button class="bouton-futuriste bouton-argent">C'est pas le bon bouton</button>
+
+	    <script src="./scripts/nav-auth.js" defer></script>
+	    <script>
+	      // Tirage sans biais à partir du générateur cryptographique du navigateur.
+	      const nombreAleatoire = maximum => {
+	        if (!window.crypto?.getRandomValues) {
+	          return Math.floor(Math.random() * maximum);
+	        }
+	        const plage = 0x100000000;
+	        const limite = Math.floor(plage / maximum) * maximum;
+	        const valeur = new Uint32Array(1);
+	        do window.crypto.getRandomValues(valeur);
+	        while (valeur[0] >= limite);
+	        return valeur[0] % maximum;
+	      };
+
+	      const colorerAleatoirement = bouton => {
+	        const teinteDepart = nombreAleatoire(360);
+	        const decalage = nombreAleatoire(161) - 80;
+	        const teinteFin = (teinteDepart + decalage + 360) % 360;
+	        const saturationDepart = 55 + nombreAleatoire(46);
+	        const saturationFin = 60 + nombreAleatoire(41);
+	        const lumiereDepart = 16 + nombreAleatoire(20);
+	        const lumiereFin = 34 + nombreAleatoire(23);
+	        const teinteAccent = (teinteFin + nombreAleatoire(61) - 30 + 360) % 360;
+
+	        bouton.className = "bouton-futuriste";
+	        bouton.style.setProperty("--bouton-texte", `hsl(${teinteAccent} 100% 94%)`);
+	        bouton.style.setProperty("--bouton-debut", `hsl(${teinteDepart} ${saturationDepart}% ${lumiereDepart}%)`);
+	        bouton.style.setProperty("--bouton-fin", `hsl(${teinteFin} ${saturationFin}% ${lumiereFin}%)`);
+	        bouton.style.setProperty("--bouton-accent", `hsl(${teinteAccent} 100% ${70 + nombreAleatoire(21)}%)`);
+	      };
+
+	      const nouveauxBoutons = document.createDocumentFragment();
+	      for (let index = 0; index < 150; index += 1) {
+	        const bouton = document.createElement("button");
+	        bouton.type = "button";
+	        bouton.className = "bouton-futuriste";
+	        bouton.textContent = "C'est pas le bon bouton";
+	        nouveauxBoutons.append(bouton);
+	      }
+	      document.body.append(nouveauxBoutons);
+
+	      const tousLesBoutons = [...document.querySelectorAll("body > button")];
+	      tousLesBoutons.forEach(colorerAleatoirement);
+
+	      const scorePartie = document.getElementById("score-partie");
+	      const appelerApi = async (url, options = {}) => {
+	        const reponse = await fetch(url, options);
+	        const texte = await reponse.text();
+	        let resultat;
+	        try { resultat = JSON.parse(texte); }
+	        catch { throw new Error("Réponse invalide du serveur."); }
+	        if (!reponse.ok) {
+	          const erreur = new Error(resultat.error || "Une erreur est survenue.");
+	          erreur.status = reponse.status;
+	          throw erreur;
+	        }
+	        return resultat;
+	      };
+
+	      const initialiserPartie = async () => {
+	        try {
+	          const partie = await appelerApi("/api/games/buttons");
+	          if (partie.completed) {
+	            window.location.replace("./gagner.html?termine=1");
+	            return;
+	          }
+
+	          const boutonIntrus = tousLesBoutons[partie.targetIndex];
+	          boutonIntrus.textContent = "C'est pas pas le bon bouton";
+	          boutonIntrus.dataset.intrus = "true";
+	          scorePartie.textContent = `Valeur actuelle : ${partie.potentialPoints} points · ${partie.wrongClicks} erreur(s)`;
+	          document.body.classList.remove("game-loading");
+
+	          tousLesBoutons.forEach((bouton, buttonIndex) => {
+	            bouton.addEventListener("click", async () => {
+	              tousLesBoutons.forEach(element => { element.disabled = true; });
+	              try {
+	                const resultat = await appelerApi("/api/games/buttons/click", {
+	                  method: "POST",
+	                  headers: { "Content-Type": "application/json" },
+	                  body: JSON.stringify({ buttonIndex })
+	                });
+	                if (resultat.correct) {
+	                  window.location.href = `./gagner.html?gain=${resultat.awardedPoints}&points=${resultat.points}`;
+	                  return;
+	                }
+	                scorePartie.textContent = `Mauvais bouton : valeur actuelle ${resultat.potentialPoints} points · ${resultat.wrongClicks} erreur(s)`;
+	              } catch (erreur) {
+	                if (erreur.status === 401) {
+	                  window.location.replace("./connexion.html?next=buttonpage.html");
+	                  return;
+	                }
+	                scorePartie.textContent = erreur.message;
+	              }
+	              tousLesBoutons.forEach(element => { element.disabled = false; });
+	            });
+	          });
+	        } catch (erreur) {
+	          if (erreur.status === 401) {
+	            window.location.replace("./connexion.html?next=buttonpage.html");
+	            return;
+	          }
+	          document.body.classList.remove("game-loading");
+	          scorePartie.textContent = `${erreur.message} Le jeu nécessite le serveur Node.`;
+	        }
+	      };
+
+	      initialiserPartie();
+	    </script>
+</body>
+</html>

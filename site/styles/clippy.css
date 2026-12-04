@@ -1,0 +1,151 @@
+.luciole {
+    position: fixed;
+    z-index: 9999;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: min(320px, calc(100vw - 2.5rem));
+    font:
+        15px/1.45 system-ui,
+        sans-serif;
+    text-align: left;
+    color: #242339;
+}
+.luciole * {
+    box-sizing: border-box;
+}
+.luciole button,
+.luciole select {
+    font: inherit;
+}
+.luciole button {
+    cursor: pointer;
+}
+.luciole button:focus-visible,
+.luciole select:focus-visible,
+.luciole summary:focus-visible,
+.luciole input:focus-visible {
+    outline: 3px solid #e08b00;
+    outline-offset: 3px;
+}
+.luciole-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-left: auto;
+    padding: 0.5rem 0.85rem 0.5rem 0.5rem;
+    border: 1px solid #50447d;
+    border-radius: 2rem;
+    background: #29233d;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 5px 18px #0004;
+}
+.luciole-character {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 2px solid #fff3ae;
+    border-radius: 48% 48% 45% 45%;
+    background: #f3c95c;
+    color: #332746;
+    box-shadow: 0 0 12px #f4d875;
+    animation: luciole-glow 3s ease-in-out infinite alternate;
+}
+.luciole-eyes {
+    letter-spacing: 3px;
+    padding-left: 3px;
+    line-height: 1;
+}
+.luciole-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.75rem);
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid #ddd6ed;
+    border-radius: 1rem;
+    background: #fffdf8;
+    box-shadow: 0 12px 35px #0005;
+}
+.luciole-panel[hidden],
+.luciole-action[hidden] {
+    display: none;
+}
+.luciole-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    border-bottom: 1px solid #e7e1ed;
+    padding-bottom: 0.65rem;
+}
+.luciole-header strong,
+.luciole-header small {
+    display: block;
+}
+.luciole-header small {
+    color: #625a70;
+}
+.luciole-close {
+    border: 0;
+    border-radius: 0.4rem;
+    background: #eee9f4;
+    color: #29233d;
+    font-size: 1.4rem !important;
+    line-height: 1;
+    width: 2rem;
+    height: 2rem;
+}
+.luciole-message {
+    margin: 0.85rem 0;
+}
+.luciole-action {
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    background: #514078;
+    color: white;
+    font-weight: 700 !important;
+}
+.luciole-settings {
+    margin-top: 0.9rem;
+    border-top: 1px solid #e7e1ed;
+    padding-top: 0.6rem;
+}
+.luciole-settings summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+.luciole-settings label:not(.luciole-mute) {
+    display: block;
+    margin-top: 0.75rem;
+}
+.luciole-settings select {
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.4rem;
+}
+.luciole-mute {
+    display: flex;
+    align-items: start;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+}
+.luciole-settings p {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: #625a70;
+}
+@keyframes luciole-glow {
+    to {
+        box-shadow: 0 0 20px #f4d875;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .luciole *,
+    .luciole *::before,
+    .luciole *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

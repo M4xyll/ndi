@@ -1,0 +1,9 @@
+@font-face {
+    font-family: titleFont;
+    src:url("./fonts/BeautyGlitchDemo.ttf");
+}
+
+@font-face {
+    font-family: textFont;
+    src: url("./fonts/Motivate.otf");
+}

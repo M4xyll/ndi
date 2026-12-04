@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Document</title>
+	<link rel="stylesheet" href="./styles/preloader.css">
+</head>
+<body>
+    <h1>Chargement Terminé</h1>
+    <script type="module">
+      import { createPreloader } from './scripts/preloader.js';
+
+      createPreloader({
+        gif: './assets/New_Piskel.gif',
+        title: 'Votre Litha Espresso Chartres se prépare.',
+        subtitle: 'Encore quelques instants.',
+        devMode: true
+      });
+    </script>
+
+</body>
+</html>

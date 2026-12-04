@@ -1,0 +1,21 @@
+{
+  "name": "ndi-preloader-helloworld",
+  "version": "0.1.0",
+  "description": "Préchargeur accessible et personnalisable pour les pages de la Nuit de l'Info",
+  "author": "H3llo",
+  "type": "module",
+  "main": "index.js",
+  "style": "style.css",
+  "exports": {
+    ".": "./index.js",
+    "./style.css": "./style.css"
+  },
+  "files": [
+    "index.js",
+    "style.css"
+  ],
+  "scripts": {
+    "test": "node --check index.js"
+  },
+  "keywords": []
+}

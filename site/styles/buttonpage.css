@@ -1,0 +1,112 @@
+@import url("futurfont.css");
+@import url("couleurs.css");
+
+:root {
+  --bouton-texte: #b8f4ff;
+  --bouton-debut: #145786;
+  --bouton-fin: #198db0;
+  --bouton-accent: #66e4ff;
+}
+
+body.button-game {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px 22px;
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(24px, 5vw, 70px);
+  background: #081222;
+}
+
+body.button-game .site-topbar {
+  flex-basis: calc(100% + 2 * clamp(24px, 5vw, 70px));
+  margin: calc(-1 * clamp(24px, 5vw, 70px)) calc(-1 * clamp(24px, 5vw, 70px)) 18px;
+}
+
+body.button-game > h1 {
+  flex-basis: 100%;
+  margin: 0 0 18px;
+  color: #b8f4ff;
+  font-family: titleFont, sans-serif;
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  text-align: center;
+}
+
+body.button-game #score-partie {
+  flex-basis: 100%;
+  margin: -4px 0 16px;
+  color: #8dffc7;
+  font-family: textFont, sans-serif;
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+body.button-game.game-loading > button {
+  visibility: hidden;
+}
+
+.bouton-futuriste {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 1 340px;
+  width: 340px;
+  max-width: 100%;
+  height: 92px;
+  box-sizing: border-box;
+  padding: 18px 48px;
+  border: 0;
+
+  color: var(--bouton-texte);
+  background: linear-gradient(
+    110deg,
+    var(--bouton-debut),
+    var(--bouton-fin)
+  );
+
+  clip-path: polygon(
+    20px 0,
+    100% 0,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    0 100%,
+    0 20px
+  );
+
+  font-family: textFont, sans-serif;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin: 0;
+}
+
+.bouton-futuriste::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--bouton-accent);
+  pointer-events: none;
+}
+
+.bouton-futuriste::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 35%;
+  height: 5px;
+  background: var(--bouton-accent);
+}
+
+.bouton-futuriste:hover {
+  filter: brightness(1.25);
+}
+
+.bouton-futuriste:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -8px;
+}

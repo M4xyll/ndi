@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un compte — Musée</title>
+  <link rel="stylesheet" href="./styles/inscription.css">
+  <link rel="stylesheet" href="./styles/topbar.css">
+  <script src="./scripts/auth.js" defer></script>
+  <script src="./scripts/clippy.js" defer></script>
+  <script src="./scripts/nav-auth.js" defer></script>
+</head>
+<body class="signup-page">
+  <nav class="site-topbar" aria-label="Navigation principale">
+    <a class="topbar-brand" href="./index.html">Musée du futur</a>
+    <div class="topbar-links"><a href="./index.html">Accueil</a><a href="../LG/v1/index.html">La carte</a><a href="./shop.html">Boutique</a><a href="./questionnaire.html">Questionnaire</a><a href="./buttonpage.html">Jeu des boutons</a><a href="./connexion.html" data-auth-link>Connexion</a></div>
+  </nav>
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <div class="auth-statusline"><span>MUSÉE // IDENTITÉ</span><span>NOUVEAU VISITEUR</span></div>
+      <header class="auth-header">
+        <a class="back-link" href="./index.html">← Retour au musée</a>
+        <p class="auth-kicker">Créer votre badge visiteur</p>
+        <h1>Créer un compte</h1>
+        <p>Enregistrez votre identité pour accéder aux missions et conserver vos points.</p>
+      </header>
+
+      <form class="auth-form" data-auth-form="signup">
+        <div class="input-group">
+          <label for="username">Nom d’utilisateur</label>
+          <input id="username" name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-zÀ-ÖØ-öø-ÿ0-9_.-]+" autocomplete="username" required>
+          <small>3 à 30 caractères : lettres, chiffres, point, tiret ou underscore.</small>
+        </div>
+        <div class="input-group">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        </div>
+        <div class="input-group">
+          <label for="password">Mot de passe</label>
+          <div class="password-wrapper">
+            <input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <button class="toggle-pw" type="button" data-toggle-password="password">Afficher</button>
+          </div>
+          <small>12 caractères minimum.</small>
+        </div>
+        <div class="input-group">
+          <label for="password-confirmation">Confirmer le mot de passe</label>
+          <input id="password-confirmation" name="passwordConfirmation" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <p class="form-message" role="status" aria-live="polite"></p>
+        <button class="btn-primary" type="submit">Créer mon compte</button>
+      </form>
+
+      <p class="auth-footer"><span>Badge déjà activé ?</span> <a href="./connexion.html">Se connecter</a></p>
+    </section>
+  </main>
+</body>
+</html>
